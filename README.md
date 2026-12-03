@@ -11,19 +11,28 @@ Stack: Next.js 16 (App Router), TypeScript, Tailwind CSS v4, pnpm. Deploys on Ve
 | `/` | Seal hero, latest Major, the Black Jack-et and roll of champions, member teaser |
 | `/about` | History (Homecoming 2025 → Mistwood 2026) and traditions |
 | `/members` | Founding members and the 2026 rookie class |
-| `/events` | HSGA Tour hero (Tour logo) with schedule and results |
-| `/events/[slug]` | One page per Major |
+| `/tour` | HSGA Tour overview: Tour logo, reigning champion, latest event, the Commissioner |
+| `/tour/events` | Every Tour event, newest first |
+| `/tour/events/[slug]` | One page per event (scorecards and gallery placeholders) |
+| `/tour/champions` | Roll of Black Jack-et champions |
+
+Old `/events` links redirect to `/tour/events` (see `next.config.ts`).
 
 ## Editing content
 
 All copy that changes lives in `src/lib/`:
 
-- `site.ts` — name, tagline, nav, domain
-- `members.ts` — members, nicknames, handicaps, bios
-- `events.ts` — Majors: date, venue, field, champion, traditions
+- `site.ts` — name, tagline, nav, Tour tabs, the Commissioner
+- `members.ts` — members, photos, offices, hometowns, Hawkeye careers, handicap history, bios
+- `events.ts` — Tour events: order, venue, field, champion, traditions
 
-To record a champion, set `champion` on the event in `events.ts`. To add a Major, add an object
-there; its page is generated from the `slug`.
+To record a champion, set `champion` on the event in `events.ts`; the Black Jacket emblem then
+appears on that member's card automatically. To add an event, add an object with the next
+`order`; its page is generated from the `slug`. To extend someone's handicap chart, append a
+`{ label, value }` point to their `handicap` array (one point draws as a flat line).
+
+Member photos live in `src/assets/members/`. The Commissioner's portrait is a placeholder in
+`src/components/CommissionerPortrait.tsx` until the real image is added.
 
 ## Design
 

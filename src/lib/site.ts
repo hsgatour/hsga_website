@@ -7,9 +7,22 @@ export const site = {
   // TODO: replace with the real domain once one is chosen.
   url: "https://hsga-website.vercel.app",
   founded: "Homecoming 2025",
+  /** Plain links in the header; the Tour gets its own gold button. */
   nav: [
     { href: "/about", label: "About" },
     { href: "/members", label: "Members" },
-    { href: "/events", label: "Events" },
   ],
+  tour: { href: "/tour", label: "Tour" },
+  tourTabs: [
+    { href: "/tour", label: "Overview" },
+    { href: "/tour/events", label: "Events" },
+    { href: "/tour/champions", label: "Champions" },
+  ],
+} as const;
+
+export const commissioner = {
+  name: "Mr. Slice Mulligan",
+  title: "Commissioner, HSGA Tour",
+  bio: "A gentleman of the old school, Mr. Mulligan presides over the Tour with a firm handshake, an immaculate three-piece suit and an unshakable belief that the first tee shot doesn’t count. He rules on every disputed drop, sanctions every Major, and has never once been seen holding a club.",
+  quote: "Gentlemen, the first one was a practice swing.",
 } as const;

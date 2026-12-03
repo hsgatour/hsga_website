@@ -15,7 +15,7 @@ export function SiteFooter() {
         </div>
         <nav aria-label="Footer">
           <ul className="flex gap-6 text-[0.72rem] font-semibold uppercase tracking-[0.22em]">
-            {site.nav.map((item) => (
+            {[...site.nav, site.tour].map((item) => (
               <li key={item.href}>
                 <Link href={item.href} className="transition-colors hover:text-gold-bright">
                   {item.label}
