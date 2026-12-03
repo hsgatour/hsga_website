@@ -121,12 +121,22 @@ body {
   }
 }
 
+/* Member profile dialog */
+dialog[open] {
+  animation: rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+dialog::backdrop {
+  background: rgb(13 13 12 / 0.72);
+  backdrop-filter: blur(4px);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
   .reveal,
-  .reveal-on-scroll {
+  .reveal-on-scroll,
+  dialog[open] {
     animation: none;
   }
 }

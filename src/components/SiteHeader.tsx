@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import seal from "@/assets/hsga-seal.png";
 import { site } from "@/lib/site";
-import { Nav } from "./Nav";
+import { Nav, TourButton } from "./Nav";
 
 export function SiteHeader() {
   return (
@@ -31,27 +31,30 @@ export function SiteHeader() {
 
         <Nav className="hidden md:block" />
 
-        {/* Mobile menu: native <details>, no JavaScript required */}
-        <details className="group relative md:hidden">
-          <summary className="flex cursor-pointer list-none items-center gap-2 text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-ink [&::-webkit-details-marker]:hidden">
-            Menu
-            <span className="block h-px w-5 bg-gold transition-transform group-open:rotate-90" aria-hidden />
-          </summary>
-          <div className="absolute right-0 top-10 w-48 rounded-sm border border-line bg-white p-5 shadow-xl">
-            <ul className="flex flex-col gap-4">
-              {site.nav.map((item) => (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    className="text-[0.78rem] font-semibold uppercase tracking-[0.22em] text-ink-soft hover:text-ink"
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </details>
+        {/* Mobile: Tour button stays visible; the rest folds into a native <details> menu */}
+        <div className="flex items-center gap-5 md:hidden">
+          <TourButton className="px-4! py-2!" />
+          <details className="group relative">
+            <summary className="flex cursor-pointer list-none items-center gap-2 text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-ink [&::-webkit-details-marker]:hidden">
+              Menu
+              <span className="block h-px w-5 bg-gold transition-transform group-open:rotate-90" aria-hidden />
+            </summary>
+            <div className="absolute right-0 top-10 w-48 rounded-sm border border-line bg-white p-5 shadow-xl">
+              <ul className="flex flex-col gap-4">
+                {[...site.nav, ...site.tourTabs.slice(1)].map((item) => (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      className="text-[0.78rem] font-semibold uppercase tracking-[0.22em] text-ink-soft hover:text-ink"
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </details>
+        </div>
       </div>
     </header>
   );

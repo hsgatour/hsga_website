@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
+import { CommissionerPortrait } from "@/components/CommissionerPortrait";
 import { PageHero, SectionHeading } from "@/components/PageHero";
+import { members } from "@/lib/members";
+import { commissioner } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "About",
@@ -9,24 +13,40 @@ export const metadata: Metadata = {
 
 const timeline = [
   {
-    year: "Before",
+    when: "Before",
     title: "The Hawkeye years",
-    body: "Long before anyone owned a driver, the founding members spent their mornings staring at a black line on the bottom of a pool as University of Iowa swimmers. The competitiveness never left; it just needed a new venue.",
+    body: "Long before anyone owned a driver, the members spent their mornings staring at the black line on the bottom of a pool as University of Iowa swimmers. The competitiveness never left; it just needed a new venue.",
+    href: undefined,
   },
   {
-    year: "Sept 2025",
-    title: "Homecoming 2025 — the first Major",
-    body: "Back in Iowa City for Homecoming weekend, four former swimmers — Forrest White, Michal Brzus, Isaak Webb and RJ Hemmingsen — teed it up at Riverside Casino & Golf Resort on September 26 for the inaugural Black Jack-et Championship. Handicap-adjusted stroke play, a McDonald’s Champions Breakfast, and a $6 Goodwill jacket on the line. Forrest White won it, wore it, and the Association was born.",
+    when: "Sept 2025",
+    title: "The Homecoming Major",
+    body: "Back in Iowa for Homecoming weekend, four former swimmers — Forrest White, Michal Brzus, Isaak Webb and RJ Hemmingsen — teed it up at Blue Top Ridge at Riverside on September 26 for the first Black Jack-et Championship. Handicap stroke play, a McDonald’s Champions Breakfast and a six-dollar Goodwill jacket on the line. Forrest White won it, wore it, and the Association was born.",
+    href: "/tour/events/homecoming-major-2025",
   },
   {
-    year: "April 2026",
-    title: "The Swammer Major at Mistwood",
-    body: "The Tour went on the road. The field doubled to eight with a rookie class of Weston Credit, Matt Kamin, Stjepan Fjolic and Jack Smith, and the defending champion hosted the first Champion Dinner before play at Mistwood Golf Club outside Chicago.",
+    when: "April 2026",
+    title: "The Bachelor Major",
+    body: "Weston Credit’s bachelor weekend took the Tour to Mistwood outside Chicago. The field doubled to eight with the rookie class of Weston, Matt Kamin, Steve Fiolic and Jack Smith. Forrest hosted the first Champion Dinner, and RJ Hemmingsen took the Jacket.",
+    href: "/tour/events/bachelor-major-2026",
   },
   {
-    year: "Next",
-    title: "The HSGA Tour",
-    body: "A schedule of Majors, a growing membership and a jacket that never gets washed. The next stop will be announced here.",
+    when: "2026",
+    title: "Not a Golf Trip",
+    body: "Weston got married, and the Association travelled to Michigan to celebrate. It was not a golf trip. Stoatin Brae was played anyway. No jacket was on the line.",
+    href: "/tour/events/not-a-golf-trip-2026",
+  },
+  {
+    when: "2026",
+    title: "Steve’s Wedding Major",
+    body: "Steve Fiolic’s wedding brought the Tour home to Blue Top Ridge, where it all started. Michal Brzus won the Black Jacket.",
+    href: "/tour/events/steves-wedding-major-2026",
+  },
+  {
+    when: "Next",
+    title: "The road ahead",
+    body: "More Majors, more members, and a jacket that never gets washed. The Commissioner will announce the next stop.",
+    href: undefined,
   },
 ];
 
@@ -50,6 +70,8 @@ const traditions = [
 ];
 
 export default function AboutPage() {
+  const officers = members.filter((m) => m.office);
+
   return (
     <>
       <PageHero eyebrow="Our Story" title="Born at Homecoming">
@@ -69,12 +91,53 @@ export default function AboutPage() {
                 className="absolute -left-[7px] top-2 h-3.5 w-3.5 rotate-45 border border-gold bg-white"
                 aria-hidden
               />
-              <p className="eyebrow">{item.year}</p>
+              <p className="eyebrow">{item.when}</p>
               <h3 className="mt-2 font-serif text-3xl text-ink">{item.title}</h3>
               <p className="mt-4 text-lg leading-relaxed text-ink-soft">{item.body}</p>
+              {item.href ? (
+                <Link
+                  href={item.href}
+                  className="mt-4 inline-block text-[0.7rem] font-semibold uppercase tracking-[0.22em] text-gold-deep hover:text-ink"
+                >
+                  Event page →
+                </Link>
+              ) : null}
             </li>
           ))}
         </ol>
+      </section>
+
+      <section className="reveal-on-scroll mx-auto max-w-6xl px-6 pb-24">
+        <SectionHeading eyebrow="Leadership" title="Officers of the Association" />
+        <div className="grid gap-6 md:grid-cols-3">
+          <article className="border border-gold/50 bg-white">
+            <CommissionerPortrait />
+            <div className="p-6">
+              <p className="eyebrow">{commissioner.title}</p>
+              <p className="mt-2 font-serif text-3xl text-ink">{commissioner.name}</p>
+              <p className="mt-3 leading-relaxed text-ink-soft">{commissioner.bio}</p>
+            </div>
+          </article>
+          {officers.map((m) => (
+            <article key={m.slug} className="border border-line bg-white">
+              <div className="relative aspect-[4/5] bg-cream">
+                <Image
+                  src={m.photo}
+                  alt={m.name}
+                  placeholder="blur"
+                  fill
+                  sizes="(min-width: 768px) 33vw, 100vw"
+                  className="object-cover object-top"
+                />
+              </div>
+              <div className="p-6">
+                <p className="eyebrow">{m.office}, HSGA</p>
+                <p className="mt-2 font-serif text-3xl text-ink">{m.name}</p>
+                <p className="mt-1 font-serif italic text-gold-deep">{m.nickname}</p>
+              </div>
+            </article>
+          ))}
+        </div>
       </section>
 
       <section className="reveal-on-scroll mx-auto max-w-6xl px-6 pb-28">
@@ -87,14 +150,6 @@ export default function AboutPage() {
             </div>
           ))}
         </div>
-        <p className="mt-12 text-center">
-          <Link
-            href="/events"
-            className="text-[0.72rem] font-semibold uppercase tracking-[0.24em] text-gold-deep hover:text-ink"
-          >
-            See the Majors →
-          </Link>
-        </p>
       </section>
     </>
   );

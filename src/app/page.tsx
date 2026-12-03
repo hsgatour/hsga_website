@@ -1,14 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import seal from "@/assets/hsga-seal.png";
+import { BlackJacketEmblem } from "@/components/BlackJacketEmblem";
 import { SectionHeading } from "@/components/PageHero";
-import { eventsByDate } from "@/lib/events";
+import { championships, eventsNewestFirst, toRoman } from "@/lib/events";
 import { members } from "@/lib/members";
 import { site } from "@/lib/site";
 
 export default function Home() {
-  const latest = eventsByDate[0];
-  const champions = eventsByDate.filter((e) => e.status === "completed");
+  const latest = eventsNewestFirst[0];
 
   return (
     <>
@@ -33,48 +33,49 @@ export default function Home() {
         </p>
         <div className="reveal reveal-delay-2 mt-10 flex flex-wrap justify-center gap-4">
           <Link
-            href="/events"
-            className="bg-ink px-8 py-4 text-[0.75rem] font-semibold uppercase tracking-[0.24em] text-white transition-colors duration-300 hover:bg-gold-deep"
+            href="/tour"
+            className="rounded-full bg-gold-bright px-8 py-4 text-[0.75rem] font-bold uppercase tracking-[0.24em] text-ink shadow-[0_8px_22px_-8px_rgba(200,160,60,0.9)] transition-all duration-300 hover:-translate-y-px hover:bg-gold"
           >
             The HSGA Tour
           </Link>
           <Link
             href="/about"
-            className="border border-ink/20 px-8 py-4 text-[0.75rem] font-semibold uppercase tracking-[0.24em] text-ink transition-colors duration-300 hover:border-gold hover:text-gold-deep"
+            className="rounded-full border border-ink/20 px-8 py-4 text-[0.75rem] font-semibold uppercase tracking-[0.24em] text-ink transition-colors duration-300 hover:border-gold hover:text-gold-deep"
           >
             Our Story
           </Link>
         </div>
       </section>
 
-      {/* Latest major */}
+      {/* Latest event */}
       <section className="reveal-on-scroll mx-auto max-w-6xl px-6 pb-24">
         <Link
-          href={`/events/${latest.slug}`}
+          href={`/tour/events/${latest.slug}`}
           className="group grid overflow-hidden border border-line bg-white shadow-[0_30px_60px_-40px_rgba(13,13,12,0.35)] md:grid-cols-[1.1fr_1fr]"
         >
           <div className="flex flex-col justify-center bg-ink p-10 text-white md:p-14">
-            <p className="eyebrow text-gold!">Latest Major · Edition {latest.edition}</p>
-            <h2 className="mt-4 font-serif text-4xl font-medium md:text-5xl">{latest.title}</h2>
-            <p className="mt-2 font-serif text-xl italic text-gold-bright">{latest.major}</p>
+            <p className="eyebrow text-gold!">Latest · Tour Event {toRoman(latest.order)}</p>
+            <h2 className="mt-4 font-serif text-4xl font-medium md:text-5xl">{latest.name}</h2>
+            <p className="mt-2 font-serif text-xl italic text-gold-bright">{latest.series}</p>
           </div>
           <div className="flex flex-col justify-center gap-6 p-10 md:p-14">
-            <dl className="grid grid-cols-2 gap-6">
+            <dl className="grid gap-6">
               <div>
-                <dt className="eyebrow">Date</dt>
-                <dd className="mt-2 font-serif text-2xl text-ink">{latest.dateLabel}</dd>
-              </div>
-              <div>
-                <dt className="eyebrow">Field</dt>
-                <dd className="mt-2 font-serif text-2xl text-ink">{latest.field.length} players</dd>
-              </div>
-              <div className="col-span-2">
                 <dt className="eyebrow">Venue</dt>
                 <dd className="mt-2 font-serif text-2xl text-ink">
                   {latest.venue}
-                  <span className="block text-base not-italic text-muted">{latest.location}</span>
+                  <span className="block text-base text-muted">{latest.location}</span>
                 </dd>
               </div>
+              {latest.champion ? (
+                <div>
+                  <dt className="eyebrow">Champion</dt>
+                  <dd className="mt-2 flex items-center gap-3 font-serif text-2xl text-ink">
+                    <BlackJacketEmblem size={32} />
+                    {latest.champion}
+                  </dd>
+                </div>
+              ) : null}
             </dl>
             <span className="text-[0.72rem] font-semibold uppercase tracking-[0.24em] text-gold-deep transition-transform duration-500 group-hover:translate-x-1">
               Event details →
@@ -94,28 +95,33 @@ export default function Home() {
             </p>
             <p>
               The champion is required to wear it proudly for the rest of the day — through
-              dinner, drinks and any casino activities — until concluded by showering. A year later
-              they host the Champion Dinner and defend it.
+              dinner, drinks and any casino activities — until concluded by showering. At the next
+              Major they host the Champion Dinner and defend it.
             </p>
           </div>
         </div>
         <div className="border border-gold/40 bg-white/70 p-10 backdrop-blur">
           <p className="eyebrow">Roll of Champions</p>
           <ul className="mt-6 divide-y divide-line">
-            {champions.map((event) => (
-              <li key={event.slug} className="flex items-baseline justify-between gap-6 py-5">
-                <span>
-                  <span className="block font-serif text-2xl text-ink">
-                    {event.champion ?? "To be engraved"}
-                  </span>
-                  <span className="text-sm text-muted">
-                    {event.major} · {event.venue}
+            {championships.map((event) => (
+              <li key={event.slug} className="flex items-center justify-between gap-6 py-5">
+                <span className="flex items-center gap-4">
+                  <BlackJacketEmblem size={34} />
+                  <span>
+                    <span className="block font-serif text-2xl text-ink">{event.champion}</span>
+                    <span className="text-sm text-muted">{event.name}</span>
                   </span>
                 </span>
-                <span className="font-serif text-3xl text-gold-deep">{event.date.slice(0, 4)}</span>
+                <span className="font-serif text-3xl text-gold-deep">{event.year}</span>
               </li>
             ))}
           </ul>
+          <Link
+            href="/tour/champions"
+            className="mt-6 inline-block text-[0.72rem] font-semibold uppercase tracking-[0.24em] text-gold-deep hover:text-ink"
+          >
+            All champions →
+          </Link>
         </div>
       </section>
 
@@ -132,9 +138,18 @@ export default function Home() {
         </div>
         <ul className="grid grid-cols-2 gap-px border border-line bg-line sm:grid-cols-4">
           {members.map((m) => (
-            <li key={m.slug} className="bg-white/80 p-6">
-              <p className="font-serif text-xl text-ink">{m.name}</p>
-              <p className="mt-1 text-sm italic text-muted">{m.nickname}</p>
+            <li key={m.slug} className="flex items-center gap-4 bg-white/85 p-5">
+              <Image
+                src={m.photo}
+                alt=""
+                width={56}
+                height={56}
+                className="h-14 w-14 shrink-0 rounded-full object-cover object-top ring-1 ring-gold ring-offset-2"
+              />
+              <span>
+                <span className="block font-serif text-xl leading-tight text-ink">{m.name}</span>
+                <span className="text-sm italic text-muted">{m.nickname.split(" · ")[0]}</span>
+              </span>
             </li>
           ))}
         </ul>

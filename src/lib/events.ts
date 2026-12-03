@@ -1,81 +1,50 @@
-export type EventStatus = "completed" | "upcoming";
-
 export type HsgaEvent = {
   slug: string;
-  title: string;
-  major: string;
-  edition: string;
-  /** ISO date, used for sorting. */
-  date: string;
+  /** Position on the Tour, oldest = 1. Used for ordering and the "Tour Event" number. */
+  order: number;
+  name: string;
+  /** Series line shown above the name, e.g. "The Black Jack-et Championship". */
+  series: string;
+  /** True when the Black Jack-et was on the line. */
+  blackJacket: boolean;
+  /** ISO date when known; leave undefined until confirmed. */
+  date?: string;
+  year: number;
   dateLabel: string;
   venue: string;
   location: string;
   format: string;
-  status: EventStatus;
-  /** Name of the winner; undefined when the result has not been recorded yet. */
+  /** Winner of the Black Jack-et; undefined for non-championship events. */
   champion?: string;
+  /** Empty array means the field has not been recorded yet. */
   field: string[];
   summary: string;
   venueNote: string;
   traditions: { name: string; detail: string }[];
 };
 
+const BLACK_JACKET = "The Black Jack-et Championship";
+const STROKE_PLAY = "Handicap-adjusted individual stroke play";
+
 export const events: HsgaEvent[] = [
   {
-    slug: "mistwood-2026",
-    title: "The Black Jack-et Championship",
-    major: "The Swammer Major",
-    edition: "II",
-    date: "2026-04-18",
-    dateLabel: "April 18, 2026",
-    venue: "Mistwood Golf Club",
-    location: "Romeoville, Illinois",
-    format: "Handicap-adjusted individual stroke play",
-    status: "completed",
-    champion: undefined,
-    field: [
-      "Forrest White",
-      "Michal Brzus",
-      "Isaak Webb",
-      "RJ Hemmingsen",
-      "Weston Credit",
-      "Matt Kamin",
-      "Stjepan Fjolic",
-      "Jack Smith",
-    ],
-    summary:
-      "The Tour left Iowa for the first time. The field doubled to eight, four rookies joined, and defending champion Forrest White put the Black Jacket on the line in the Chicago spring.",
-    venueNote:
-      "A Ray Hearn renovation with twenty St Andrews–style sod-wall bunkers and five tee placements per hole, playing beyond 7,000 yards — a little Scotland in the Midwest.",
-    traditions: [
-      {
-        name: "The Champion Dinner",
-        detail:
-          "Hosted by the defending champion the night before. Forrest chose McDonald’s: Double Cheeseburgers, 20-piece McNuggets and bottomless Coke.",
-      },
-      {
-        name: "The Rookie Class",
-        detail: "Weston Credit, Matt Kamin, Stjepan Fjolic and Jack Smith made their Tour debuts.",
-      },
-    ],
-  },
-  {
-    slug: "homecoming-2025",
-    title: "The Black Jack-et Championship",
-    major: "The Homecoming Major",
-    edition: "I",
+    slug: "homecoming-major-2025",
+    order: 1,
+    name: "The Homecoming Major",
+    series: BLACK_JACKET,
+    blackJacket: true,
     date: "2025-09-26",
+    year: 2025,
     dateLabel: "September 26, 2025",
-    venue: "Riverside Casino & Golf Resort",
+    venue: "Blue Top Ridge at Riverside",
     location: "Riverside, Iowa",
-    format: "Handicap-adjusted individual stroke play",
-    status: "completed",
+    format: STROKE_PLAY,
     champion: "Forrest White",
     field: ["Forrest White", "Michal Brzus", "Isaak Webb", "RJ Hemmingsen"],
     summary:
-      "Where it all began. Four Hawkeye swimmers came home for Homecoming weekend, played for a $6 jacket, and founded an Association.",
+      "Where it all began. Four Hawkeye swimmers came home for Homecoming weekend, played for a six-dollar jacket, and founded an Association. Forrest White became the first man to wear it.",
     venueNote:
-      "Consistently ranked among Iowa’s top ten public courses, Riverside stretches past 7,400 yards with views over two rivers, man-made lakes and rolling terrain.",
+      "Blue Top Ridge, the championship course at Riverside Casino & Golf Resort, is consistently ranked among Iowa’s top public courses. It stretches past 7,400 yards with views over two rivers, man-made lakes and rolling terrain.",
     traditions: [
       {
         name: "The Champions Breakfast",
@@ -85,7 +54,95 @@ export const events: HsgaEvent[] = [
       {
         name: "The first Black Jacket",
         detail:
-          "Forrest White claimed it — and with it the obligation to wear it for the rest of the day, casino included, until concluded by showering.",
+          "Forrest White claimed it, and with it the obligation to wear it for the rest of the day, casino included, until concluded by showering.",
+      },
+    ],
+  },
+  {
+    slug: "bachelor-major-2026",
+    order: 2,
+    name: "The Bachelor Major",
+    series: BLACK_JACKET,
+    blackJacket: true,
+    date: "2026-04-18",
+    year: 2026,
+    dateLabel: "April 18, 2026",
+    venue: "Mistwood Golf Club",
+    location: "Romeoville, Illinois",
+    format: STROKE_PLAY,
+    champion: "RJ Hemmingsen",
+    field: [
+      "RJ Hemmingsen",
+      "Forrest White",
+      "Michal Brzus",
+      "Isaak Webb",
+      "Weston Credit",
+      "Matt Kamin",
+      "Steve Fiolic",
+      "Jack Smith",
+    ],
+    summary:
+      "Weston Credit’s bachelor weekend took the Tour out of Iowa for the first time. The field doubled to eight, four rookies made their debuts, and RJ Hemmingsen took the Black Jacket off the defending champion’s shoulders.",
+    venueNote:
+      "A Ray Hearn renovation with twenty St Andrews–style sod-wall bunkers and five tee placements per hole, playing beyond 7,000 yards — a little Scotland in the Midwest, on the groom’s home turf.",
+    traditions: [
+      {
+        name: "The first Champion Dinner",
+        detail:
+          "Hosted by the defending champion the night before. Forrest chose McDonald’s: Double Cheeseburgers, 20-piece McNuggets and bottomless Coke.",
+      },
+      {
+        name: "The Wedding Clause",
+        detail:
+          "Had the groom won, he would have been required to wear the Black Jacket at his own wedding. He did not win.",
+      },
+    ],
+  },
+  {
+    slug: "not-a-golf-trip-2026",
+    order: 3,
+    name: "Not a Golf Trip",
+    series: "Special Event",
+    blackJacket: false,
+    year: 2026,
+    dateLabel: "2026 · Weston’s wedding weekend",
+    venue: "Stoatin Brae",
+    location: "Augusta, Michigan",
+    format: "Wedding first, golf second (officially)",
+    field: [],
+    summary:
+      "Weston Credit got married, and the Association was there to see it. This was, for the record, not a golf trip. The clubs simply happened to be in the car, and Stoatin Brae simply happened to be nearby.",
+    venueNote:
+      "Stoatin Brae sits on a ridge at Gull Lake View in southwest Michigan — a Renaissance Golf Design course built for wide views, firm turf and the ground game.",
+    traditions: [
+      {
+        name: "No jacket on the line",
+        detail:
+          "Out of respect for the groom, the Black Jacket stayed home. Bragging rights did not.",
+      },
+    ],
+  },
+  {
+    slug: "steves-wedding-major-2026",
+    order: 4,
+    name: "Steve’s Wedding Major",
+    series: BLACK_JACKET,
+    blackJacket: true,
+    year: 2026,
+    dateLabel: "2026 · Steve’s wedding weekend",
+    venue: "Blue Top Ridge at Riverside",
+    location: "Riverside, Iowa",
+    format: STROKE_PLAY,
+    champion: "Michal Brzus",
+    field: [],
+    summary:
+      "Steve Fiolic’s wedding brought the Tour back to where it started. On the course that hosted the very first Major, Michal Brzus won the Black Jacket.",
+    venueNote:
+      "Back to Blue Top Ridge at Riverside Casino & Golf Resort — the home of the Homecoming Major and, so far, the only course to host two HSGA Majors.",
+    traditions: [
+      {
+        name: "Full circle",
+        detail: "The first venue to host the Black Jack-et Championship twice.",
       },
     ],
   },
@@ -96,4 +153,15 @@ export function getEvent(slug: string): HsgaEvent | undefined {
 }
 
 /** Newest first. */
-export const eventsByDate = [...events].sort((a, b) => b.date.localeCompare(a.date));
+export const eventsNewestFirst = [...events].sort((a, b) => b.order - a.order);
+
+/** Black Jack-et Championships that have a recorded champion, newest first. */
+export const championships = eventsNewestFirst.filter((e) => e.blackJacket && e.champion);
+
+export function winsFor(name: string): HsgaEvent[] {
+  return championships.filter((e) => e.champion === name);
+}
+
+export function toRoman(n: number): string {
+  return ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"][n] ?? String(n);
+}
