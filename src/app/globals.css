@@ -1,0 +1,132 @@
+@import "tailwindcss";
+
+/*
+ * HSGA palette — white that slowly warms into Hawkeye gold as you scroll.
+ * Gold values are sampled from the seal and the Tour mark.
+ */
+:root {
+  --ink: #0d0d0c;
+  --ink-soft: #3a3832;
+  --muted: #77715f;
+  --paper: #ffffff;
+  --cream: #fbf7ec;
+  --gold: #c8a03c;
+  --gold-deep: #94701d;
+  --gold-bright: #f0bd1d;
+  --line: rgb(13 13 12 / 0.1);
+}
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
+  --color-paper: var(--paper);
+  --color-cream: var(--cream);
+  --color-gold: var(--gold);
+  --color-gold-deep: var(--gold-deep);
+  --color-gold-bright: var(--gold-bright);
+  --color-line: var(--line);
+  --font-serif: var(--font-cormorant);
+  --font-sans: var(--font-inter);
+}
+
+html {
+  color-scheme: light;
+  scroll-behavior: smooth;
+}
+
+/*
+ * The body background propagates to the canvas and is positioned against the
+ * root element, which is as tall as the content — so the gradient stretches
+ * over the whole page: pure white at the top, gold by the footer.
+ */
+body {
+  min-height: 100vh;
+  background-color: var(--paper);
+  background-image: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #ffffff 22%,
+    #fdfaf2 42%,
+    #f8eed3 62%,
+    #f0dca3 82%,
+    #e6c66f 100%
+  );
+  background-repeat: no-repeat;
+  color: var(--ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+::selection {
+  background: var(--gold-bright);
+  color: var(--ink);
+}
+
+/* Component classes live in a layer so utilities (e.g. text-gold) can override them */
+@layer components {
+  /* Small uppercase label, tour-site style */
+  .eyebrow {
+    font-family: var(--font-sans), system-ui, sans-serif;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--gold-deep);
+  }
+
+  /* Thin gold rule with a centred diamond, borrowed from the seal's dots */
+  .gold-rule {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    color: var(--gold);
+  }
+  .gold-rule::before,
+  .gold-rule::after {
+    content: "";
+    height: 1px;
+    flex: 1;
+    background: linear-gradient(90deg, transparent, currentColor, transparent);
+  }
+}
+
+/* Slow, quiet entrance */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.reveal {
+  animation: rise 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.reveal-delay-1 {
+  animation-delay: 0.15s;
+}
+.reveal-delay-2 {
+  animation-delay: 0.3s;
+}
+
+/* Where supported, sections fade in as they scroll into view */
+@supports (animation-timeline: view()) {
+  .reveal-on-scroll {
+    animation: rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 45%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal,
+  .reveal-on-scroll {
+    animation: none;
+  }
+}
