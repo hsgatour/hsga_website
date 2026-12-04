@@ -40,36 +40,38 @@ function MemberCard({
           src={member.photo}
           alt={member.name}
           placeholder="blur"
-          sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+          sizes="(min-width: 1024px) 25vw, 50vw"
           className="h-full w-full object-cover object-top transition-transform duration-[1200ms] ease-out group-hover:scale-[1.04]"
         />
         <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-ink/70 to-transparent" />
-        {member.office ? (
-          <span className="absolute left-3 top-3">
-            <OfficeBadge office={member.office} />
-          </span>
-        ) : null}
         {wins.length > 0 ? (
-          <span className="absolute right-3 top-3">
+          <span className="absolute right-2 top-2 sm:right-3 sm:top-3">
             <BlackJacketEmblem
               wins={wins.length}
+              size={34}
               title={`Black Jack-et champion: ${wins.map((w) => `${w.name} ${w.year}`).join(", ")}`}
             />
           </span>
         ) : null}
-        <span className="absolute bottom-3 right-4 text-right text-white">
-          <span className="block text-[0.6rem] font-semibold uppercase tracking-[0.2em] text-white/70">
+        <span className="absolute bottom-2 right-3 text-right text-white sm:bottom-3 sm:right-4">
+          <span className="block text-[0.55rem] font-semibold uppercase tracking-[0.2em] text-white/70">
             HCP
           </span>
-          <span className="font-serif text-3xl leading-none">{currentHandicap(member)}</span>
+          <span className="font-serif text-2xl leading-none sm:text-3xl">{currentHandicap(member)}</span>
         </span>
       </div>
-      <div className="flex flex-1 flex-col p-5">
-        <span className="font-serif text-2xl leading-tight text-ink">{member.name}</span>
-        <span className="mt-1 font-serif italic text-gold-deep">{member.nickname}</span>
-        <span className="mt-auto pt-4 text-[0.62rem] font-semibold uppercase tracking-[0.2em] text-muted">
-          {member.status}
+      <div className="flex min-w-0 flex-1 flex-col p-3.5 sm:p-5">
+        <span className="font-serif text-lg leading-tight break-words text-ink sm:text-2xl">
+          {member.name}
         </span>
+        <span className="mt-1 text-sm font-serif italic leading-snug text-gold-deep sm:text-base">
+          {member.nickname}
+        </span>
+        {member.office ? (
+          <span className="mt-auto pt-3">
+            <OfficeBadge office={member.office} />
+          </span>
+        ) : null}
       </div>
     </button>
   );
@@ -77,26 +79,26 @@ function MemberCard({
 
 function MemberProfile({ member, wins }: { member: Member; wins: WinsByName[string] }) {
   return (
-    <div className="grid md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-      <div className="relative min-h-80 bg-cream">
+    <div className="grid md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:items-start">
+      {/* Shown at the photo's own 7:10 ratio so nothing is cropped */}
+      <div className="bg-cream px-16 pb-8 pt-14 md:sticky md:top-0 md:p-0">
         <Image
           src={member.photo}
           alt={member.name}
           placeholder="blur"
-          fill
-          sizes="(min-width: 768px) 40vw, 100vw"
-          className="object-cover object-top"
+          sizes="(min-width: 768px) 40vw, 70vw"
+          className="mx-auto h-auto w-full max-w-xs shadow-lg md:max-w-none md:shadow-none"
         />
       </div>
 
-      <div className="p-8 md:p-10">
+      <div className="p-6 sm:p-8 md:p-10">
         <div className="flex flex-wrap items-center gap-2">
           {member.office ? <OfficeBadge office={member.office} /> : null}
           <span className="text-[0.62rem] font-semibold uppercase tracking-[0.2em] text-muted">
             {member.status}
           </span>
         </div>
-        <h2 className="mt-4 font-serif text-4xl leading-tight text-ink md:text-5xl">{member.name}</h2>
+        <h2 className="mt-4 font-serif text-4xl leading-tight break-words text-ink md:text-5xl">{member.name}</h2>
         <p className="mt-1 font-serif text-xl italic text-gold-deep">{member.nickname}</p>
 
         <dl className="mt-6 grid grid-cols-2 gap-px border border-line bg-line">
@@ -151,20 +153,10 @@ function MemberProfile({ member, wins }: { member: Member; wins: WinsByName[stri
         {member.hawkeye ? (
           <div className="mt-8 border-t border-line pt-6">
             <p className="eyebrow">Hawkeye Swimming & Diving</p>
-            <p className="mt-2 text-sm text-muted">
-              {member.hawkeye.events} · {member.hawkeye.study} · Final season{" "}
-              {member.hawkeye.lastSeason}
+            <p className="mt-2 text-ink-soft">
+              {member.hawkeye.events} · {member.hawkeye.study} · through {member.hawkeye.lastSeason}
             </p>
-            <ul className="mt-3 space-y-1.5">
-              {member.hawkeye.highlights.map((h) => (
-                <li key={h} className="flex gap-3 text-ink-soft">
-                  <span className="text-gold" aria-hidden>
-                    ◆
-                  </span>
-                  {h}
-                </li>
-              ))}
-            </ul>
+            <p className="mt-1 text-sm text-muted">{member.hawkeye.highlights.join(" · ")}</p>
           </div>
         ) : null}
       </div>
@@ -183,7 +175,7 @@ export function MemberGrid({ members, wins }: { members: Member[]; wins: WinsByN
 
   return (
     <>
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
         {members.map((m) => (
           <MemberCard key={m.slug} member={m} wins={wins[m.name] ?? []} onOpen={() => setSelected(m)} />
         ))}
@@ -200,15 +192,17 @@ export function MemberGrid({ members, wins }: { members: Member[]; wins: WinsByN
         aria-label={selected ? `${selected.name} profile` : "Member profile"}
       >
         {selected ? (
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() => dialogRef.current?.close()}
-              className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-ink text-lg text-gold-bright transition-colors hover:bg-gold-deep hover:text-white"
-              aria-label="Close"
-            >
-              ×
-            </button>
+          <div>
+            <div className="sticky top-0 z-10 flex h-0 justify-end">
+              <button
+                type="button"
+                onClick={() => dialogRef.current?.close()}
+                className="m-3 flex h-10 w-10 items-center justify-center rounded-full bg-ink text-lg text-gold-bright shadow-lg transition-colors hover:bg-gold-deep hover:text-white"
+                aria-label="Close"
+              >
+                ×
+              </button>
+            </div>
             <MemberProfile member={selected} wins={wins[selected.name] ?? []} />
           </div>
         ) : null}

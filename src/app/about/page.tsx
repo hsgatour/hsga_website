@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
-import { CommissionerPortrait } from "@/components/CommissionerPortrait";
 import { PageHero, SectionHeading } from "@/components/PageHero";
 import { members } from "@/lib/members";
 import { commissioner } from "@/lib/site";
@@ -70,7 +68,12 @@ const traditions = [
 ];
 
 export default function AboutPage() {
-  const officers = members.filter((m) => m.office);
+  const officers = [
+    { role: commissioner.title, name: commissioner.name, href: "/tour#commissioner" },
+    ...members
+      .filter((m) => m.office)
+      .map((m) => ({ role: `${m.office} of the Association`, name: m.name, href: "/members" })),
+  ];
 
   return (
     <>
@@ -107,37 +110,20 @@ export default function AboutPage() {
         </ol>
       </section>
 
-      <section className="reveal-on-scroll mx-auto max-w-6xl px-6 pb-24">
-        <SectionHeading eyebrow="Leadership" title="Officers of the Association" />
-        <div className="grid gap-6 md:grid-cols-3">
-          <article className="border border-gold/50 bg-white">
-            <CommissionerPortrait />
-            <div className="p-6">
-              <p className="eyebrow">{commissioner.title}</p>
-              <p className="mt-2 font-serif text-3xl text-ink">{commissioner.name}</p>
-              <p className="mt-3 leading-relaxed text-ink-soft">{commissioner.bio}</p>
+      <section className="reveal-on-scroll mx-auto max-w-4xl px-6 pb-24">
+        <SectionHeading eyebrow="Leadership" title="Officers" />
+        <dl className="divide-y divide-line border-y border-line">
+          {officers.map((o) => (
+            <div key={o.role} className="flex flex-col gap-1 py-5 sm:flex-row sm:items-baseline sm:justify-between">
+              <dt className="eyebrow">{o.role}</dt>
+              <dd className="font-serif text-2xl text-ink">
+                <Link href={o.href} className="hover:text-gold-deep">
+                  {o.name}
+                </Link>
+              </dd>
             </div>
-          </article>
-          {officers.map((m) => (
-            <article key={m.slug} className="border border-line bg-white">
-              <div className="relative aspect-[4/5] bg-cream">
-                <Image
-                  src={m.photo}
-                  alt={m.name}
-                  placeholder="blur"
-                  fill
-                  sizes="(min-width: 768px) 33vw, 100vw"
-                  className="object-cover object-top"
-                />
-              </div>
-              <div className="p-6">
-                <p className="eyebrow">{m.office}, HSGA</p>
-                <p className="mt-2 font-serif text-3xl text-ink">{m.name}</p>
-                <p className="mt-1 font-serif italic text-gold-deep">{m.nickname}</p>
-              </div>
-            </article>
           ))}
-        </div>
+        </dl>
       </section>
 
       <section className="reveal-on-scroll mx-auto max-w-6xl px-6 pb-28">

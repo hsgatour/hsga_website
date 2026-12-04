@@ -114,11 +114,11 @@ export default async function EventPage({ params }: Params) {
                       key={name}
                       className="flex items-center justify-between gap-4 border-b border-line px-6 py-4 last:border-b-0"
                     >
-                      <span className="flex items-center gap-3">
-                        <span className="font-serif text-xl text-ink">{name}</span>
+                      <span className="flex min-w-0 items-center gap-3">
+                        <span className="font-serif text-xl break-words text-ink">{name}</span>
                         {name === event.champion ? <BlackJacketEmblem size={26} /> : null}
                       </span>
-                      <span className="font-serif text-lg text-muted">
+                      <span className="shrink-0 font-serif text-lg text-muted">
                         {m ? currentHandicap(m) : "—"}
                       </span>
                     </li>

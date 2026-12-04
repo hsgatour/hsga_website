@@ -45,7 +45,7 @@ export default function EventsPage() {
                 {event.venue} · {event.location}
               </p>
             </div>
-            <div className="flex items-center gap-5 md:justify-end">
+            <div className="flex min-w-0 items-center gap-4 md:justify-end">
               {event.blackJacket ? (
                 <>
                   <BlackJacketEmblem size={34} />

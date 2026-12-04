@@ -125,6 +125,10 @@ body {
 dialog[open] {
   animation: rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
+/* keep the page behind an open profile from scrolling */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
 dialog::backdrop {
   background: rgb(13 13 12 / 0.72);
   backdrop-filter: blur(4px);

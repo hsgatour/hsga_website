@@ -4,7 +4,6 @@ import seal from "@/assets/hsga-seal.png";
 import { BlackJacketEmblem } from "@/components/BlackJacketEmblem";
 import { SectionHeading } from "@/components/PageHero";
 import { championships, eventsNewestFirst, toRoman } from "@/lib/events";
-import { members } from "@/lib/members";
 import { site } from "@/lib/site";
 
 export default function Home() {
@@ -85,7 +84,7 @@ export default function Home() {
       </section>
 
       {/* The Black Jacket */}
-      <section className="reveal-on-scroll mx-auto grid max-w-6xl gap-12 px-6 pb-24 md:grid-cols-2 md:items-center">
+      <section className="reveal-on-scroll mx-auto grid max-w-6xl gap-12 px-6 pb-28 md:grid-cols-2 md:items-center">
         <div>
           <SectionHeading eyebrow="The Prize" title="The Black Jack-et" />
           <div className="space-y-5 text-lg leading-relaxed text-ink-soft">
@@ -100,19 +99,21 @@ export default function Home() {
             </p>
           </div>
         </div>
-        <div className="border border-gold/40 bg-white/70 p-10 backdrop-blur">
+        <div className="border border-gold/40 bg-white/70 p-6 backdrop-blur sm:p-10">
           <p className="eyebrow">Roll of Champions</p>
           <ul className="mt-6 divide-y divide-line">
             {championships.map((event) => (
-              <li key={event.slug} className="flex items-center justify-between gap-6 py-5">
-                <span className="flex items-center gap-4">
+              <li key={event.slug} className="flex items-center justify-between gap-3 py-5 sm:gap-6">
+                <span className="flex min-w-0 items-center gap-3 sm:gap-4">
                   <BlackJacketEmblem size={34} />
-                  <span>
-                    <span className="block font-serif text-2xl text-ink">{event.champion}</span>
+                  <span className="min-w-0">
+                    <span className="block font-serif text-xl break-words text-ink sm:text-2xl">
+                      {event.champion}
+                    </span>
                     <span className="text-sm text-muted">{event.name}</span>
                   </span>
                 </span>
-                <span className="font-serif text-3xl text-gold-deep">{event.year}</span>
+                <span className="shrink-0 font-serif text-2xl text-gold-deep sm:text-3xl">{event.year}</span>
               </li>
             ))}
           </ul>
@@ -125,35 +126,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Members teaser */}
-      <section className="reveal-on-scroll mx-auto max-w-6xl px-6 pb-28">
-        <div className="flex flex-wrap items-end justify-between gap-6">
-          <SectionHeading eyebrow="The Membership" title={`${members.length} Swammers, one jacket`} />
-          <Link
-            href="/members"
-            className="mb-10 text-[0.72rem] font-semibold uppercase tracking-[0.24em] text-gold-deep hover:text-ink"
-          >
-            Meet the members →
-          </Link>
-        </div>
-        <ul className="grid grid-cols-2 gap-px border border-line bg-line sm:grid-cols-4">
-          {members.map((m) => (
-            <li key={m.slug} className="flex items-center gap-4 bg-white/85 p-5">
-              <Image
-                src={m.photo}
-                alt=""
-                width={56}
-                height={56}
-                className="h-14 w-14 shrink-0 rounded-full object-cover object-top ring-1 ring-gold ring-offset-2"
-              />
-              <span>
-                <span className="block font-serif text-xl leading-tight text-ink">{m.name}</span>
-                <span className="text-sm italic text-muted">{m.nickname.split(" · ")[0]}</span>
-              </span>
-            </li>
-          ))}
-        </ul>
-      </section>
     </>
   );
 }

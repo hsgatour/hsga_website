@@ -1,11 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { HandicapPoint } from "@/lib/members";
 
-const W = 560;
-const H = 220;
-const PAD = { top: 20, right: 24, bottom: 36, left: 40 };
+const H = 200;
+const PAD = { top: 28, right: 16, bottom: 32, left: 32 };
 const LINE = "#94701d"; // --gold-deep: 4.7:1 on white
 
 function niceTicks(min: number, max: number): number[] {
@@ -22,6 +21,16 @@ function niceTicks(min: number, max: number): number[] {
  */
 export function HandicapChart({ points, name }: { points: HandicapPoint[]; name: string }) {
   const [active, setActive] = useState<number | null>(null);
+  // Draw at the container's real pixel width so text stays 11px on phones and desktops alike.
+  const boxRef = useRef<HTMLDivElement>(null);
+  const [W, setW] = useState(520);
+  useEffect(() => {
+    const el = boxRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([entry]) => setW(Math.max(240, Math.round(entry.contentRect.width))));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const flat = points.length < 2;
 
   const values = points.map((p) => p.value);
@@ -53,10 +62,12 @@ export function HandicapChart({ points, name }: { points: HandicapPoint[]; name:
         </span>
       </figcaption>
 
-      <div className="relative mt-3">
+      <div ref={boxRef} className="relative mt-3">
         <svg
+          width={W}
+          height={H}
           viewBox={`0 0 ${W} ${H}`}
-          className="w-full overflow-visible"
+          className="block max-w-full overflow-visible"
           role="img"
           aria-label={`${name}’s handicap: ${points.map((p) => `${p.label} ${p.value}`).join(", ")}`}
           onMouseLeave={() => setActive(null)}
