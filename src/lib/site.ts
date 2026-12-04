@@ -17,6 +17,7 @@ export const site = {
     { href: "/tour", label: "Overview" },
     { href: "/tour/events", label: "Events" },
     { href: "/tour/champions", label: "Champions" },
+    { href: "/tour/rules", label: "Rules" },
   ],
 } as const;
 

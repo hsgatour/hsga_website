@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import Image from "next/image";
 import { BlackJacketEmblem } from "@/components/BlackJacketEmblem";
-import { events, getEvent, toRoman } from "@/lib/events";
+import { ProgramViewer } from "@/components/ProgramViewer";
+import { events, getEvent, toRoman, type EventImage } from "@/lib/events";
 import { currentHandicap, members } from "@/lib/members";
 
 type Params = { params: Promise<{ slug: string }> };
@@ -18,6 +20,30 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const event = getEvent(slug);
   if (!event) return {};
   return { title: `${event.name} ${event.year}`, description: event.summary };
+}
+
+function PhotoGrid({ title, images }: { title: string; images: EventImage[] }) {
+  return (
+    <div>
+      <p className="eyebrow">{title}</p>
+      <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {images.map((img) => (
+          <li key={img.src}>
+            <a href={img.src} target="_blank" rel="noopener" className="block overflow-hidden border border-line bg-white">
+              <Image
+                src={img.src}
+                alt={img.alt}
+                width={img.width}
+                height={img.height}
+                sizes="(min-width: 640px) 33vw, 50vw"
+                className="aspect-[4/3] h-auto w-full object-cover transition-transform duration-700 hover:scale-[1.03]"
+              />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
 }
 
 function ComingSoon({ title, body }: { title: string; body: string }) {
@@ -49,7 +75,7 @@ export default async function EventPage({ params }: Params) {
     <>
       <section className="mx-auto max-w-4xl px-6 pb-12 pt-16 text-center">
         <p className="eyebrow reveal">
-          Tour Event {toRoman(event.order)} · {event.series}
+          Tour Event {toRoman(event.order)} · {event.blackJacket ? "Major" : event.series}
         </p>
         <h1 className="reveal reveal-delay-1 mt-5 font-serif text-5xl font-medium leading-[1.05] text-ink md:text-7xl">
           {event.name}
@@ -75,6 +101,12 @@ export default async function EventPage({ params }: Params) {
           ))}
         </dl>
 
+        {event.media?.program ? (
+          <div className="mt-16">
+            <ProgramViewer src={event.media.program} title={event.name} />
+          </div>
+        ) : null}
+
         <div className="mt-16 grid gap-16 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
           <div className="space-y-12">
             <div>
@@ -83,7 +115,17 @@ export default async function EventPage({ params }: Params) {
             </div>
             <div>
               <p className="eyebrow">Format</p>
-              <p className="mt-4 text-lg text-ink-soft">{event.format}</p>
+              <p className="mt-4 text-lg text-ink-soft">
+                {event.format}
+                {event.blackJacket ? (
+                  <>
+                    {" "}·{" "}
+                    <Link href="/tour/rules" className="underline decoration-gold underline-offset-4 hover:text-ink">
+                      Major Rules
+                    </Link>
+                  </>
+                ) : null}
+              </p>
             </div>
             <div>
               <p className="eyebrow">Traditions & Moments</p>
@@ -96,8 +138,16 @@ export default async function EventPage({ params }: Params) {
                 ))}
               </ul>
             </div>
-            <ComingSoon title="Scorecards" body="Final scores and the full leaderboard will be posted here." />
-            <ComingSoon title="Gallery" body="Photos from the weekend are on their way." />
+            {event.media?.scorecards?.length ? (
+              <PhotoGrid title="Scorecards" images={event.media.scorecards} />
+            ) : (
+              <ComingSoon title="Scorecards" body="Final scores and the full leaderboard will be posted here." />
+            )}
+            {event.media?.gallery?.length ? (
+              <PhotoGrid title="Gallery" images={event.media.gallery} />
+            ) : (
+              <ComingSoon title="Gallery" body="Photos from the weekend are on their way." />
+            )}
           </div>
 
           <aside className="self-start border border-line bg-white/85">
