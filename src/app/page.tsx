@@ -19,15 +19,15 @@ export default function Home() {
           width={260}
           height={260}
           priority
-          className="reveal h-52 w-52 md:h-64 md:w-64"
+          className="seal reveal h-52 w-52 md:h-64 md:w-64"
         />
         <p className="eyebrow reveal reveal-delay-1 mt-10">Est. {site.founded} · Iowa City</p>
-        <h1 className="reveal reveal-delay-1 mt-5 font-serif text-5xl font-medium leading-[1.02] text-ink md:text-7xl lg:text-8xl">
+        <h1 className="reveal reveal-delay-1 mt-5 font-serif text-5xl font-medium leading-[1.02] text-fg md:text-7xl lg:text-8xl">
           Hawkeye Swammer
           <br />
           <span className="italic text-gold-deep">Golf Association</span>
         </h1>
-        <p className="reveal reveal-delay-2 mt-8 max-w-xl text-lg leading-relaxed text-ink-soft">
+        <p className="reveal reveal-delay-2 mt-8 max-w-xl text-lg leading-relaxed text-fg-soft">
           {site.tagline}
         </p>
         <div className="reveal reveal-delay-2 mt-10 flex flex-wrap justify-center gap-4">
@@ -39,7 +39,7 @@ export default function Home() {
           </Link>
           <Link
             href="/about"
-            className="rounded-full border border-ink/20 px-8 py-4 text-[0.75rem] font-semibold uppercase tracking-[0.24em] text-ink transition-colors duration-300 hover:border-gold hover:text-gold-deep"
+            className="rounded-full border border-fg/20 px-8 py-4 text-[0.75rem] font-semibold uppercase tracking-[0.24em] text-fg transition-colors duration-300 hover:border-gold hover:text-gold-deep"
           >
             Our Story
           </Link>
@@ -50,7 +50,7 @@ export default function Home() {
       <section className="reveal-on-scroll mx-auto max-w-6xl px-6 pb-24">
         <Link
           href={`/tour/events/${latest.slug}`}
-          className="group grid overflow-hidden border border-line bg-white shadow-[0_30px_60px_-40px_rgba(13,13,12,0.35)] md:grid-cols-[1.1fr_1fr]"
+          className="group grid overflow-hidden border border-line bg-surface shadow-[0_30px_60px_-40px_rgba(13,13,12,0.35)] md:grid-cols-[1.1fr_1fr]"
         >
           <div className="flex flex-col justify-center bg-ink p-10 text-white md:p-14">
             <p className="eyebrow text-gold!">Latest · Tour Event {toRoman(latest.order)}</p>
@@ -61,7 +61,7 @@ export default function Home() {
             <dl className="grid gap-6">
               <div>
                 <dt className="eyebrow">Venue</dt>
-                <dd className="mt-2 font-serif text-2xl text-ink">
+                <dd className="mt-2 font-serif text-2xl text-fg">
                   {latest.venue}
                   <span className="block text-base text-muted">{latest.location}</span>
                 </dd>
@@ -69,7 +69,7 @@ export default function Home() {
               {latest.champion ? (
                 <div>
                   <dt className="eyebrow">Champion</dt>
-                  <dd className="mt-2 flex items-center gap-3 font-serif text-2xl text-ink">
+                  <dd className="mt-2 flex items-center gap-3 font-serif text-2xl text-fg">
                     <BlackJacketEmblem size={32} />
                     {latest.champion}
                   </dd>
@@ -87,7 +87,7 @@ export default function Home() {
       <section className="reveal-on-scroll mx-auto grid max-w-6xl gap-12 px-6 pb-28 md:grid-cols-2 md:items-center">
         <div>
           <SectionHeading eyebrow="The Prize" title="The Black Jack-et" />
-          <div className="space-y-5 text-lg leading-relaxed text-ink-soft">
+          <div className="space-y-5 text-lg leading-relaxed text-fg-soft">
             <p>
               Augusta has its green one. We have ours: a black jacket acquired at the Iowa City
               Goodwill for the princely sum of six dollars.
@@ -99,7 +99,7 @@ export default function Home() {
             </p>
           </div>
         </div>
-        <div className="border border-gold/40 bg-white/70 p-6 backdrop-blur sm:p-10">
+        <div className="border border-gold/40 bg-surface/70 p-6 backdrop-blur sm:p-10">
           <p className="eyebrow">Roll of Champions</p>
           <ul className="mt-6 divide-y divide-line">
             {championships.map((event) => (
@@ -107,7 +107,7 @@ export default function Home() {
                 <span className="flex min-w-0 items-center gap-3 sm:gap-4">
                   <BlackJacketEmblem size={34} />
                   <span className="min-w-0">
-                    <span className="block font-serif text-xl break-words text-ink sm:text-2xl">
+                    <span className="block font-serif text-xl break-words text-fg sm:text-2xl">
                       {event.champion}
                     </span>
                     <span className="text-sm text-muted">{event.name}</span>
@@ -119,7 +119,7 @@ export default function Home() {
           </ul>
           <Link
             href="/tour/champions"
-            className="mt-6 inline-block text-[0.72rem] font-semibold uppercase tracking-[0.24em] text-gold-deep hover:text-ink"
+            className="mt-6 inline-block text-[0.72rem] font-semibold uppercase tracking-[0.24em] text-gold-deep hover:text-fg"
           >
             All champions →
           </Link>

@@ -5,7 +5,9 @@ import type { HandicapPoint } from "@/lib/members";
 
 const H = 200;
 const PAD = { top: 28, right: 16, bottom: 32, left: 32 };
-const LINE = "#94701d"; // --gold-deep: 4.7:1 on white
+// Theme tokens, applied via style so they follow light/dark (gold-deep is 4.7:1 on white, ~8:1 on the dark surface).
+const LINE = { stroke: "var(--gold-deep)" };
+const MARKER = { fill: "var(--gold-deep)", stroke: "var(--surface)" };
 
 function niceTicks(min: number, max: number): number[] {
   const span = max - min;
@@ -75,7 +77,7 @@ export function HandicapChart({ points, name }: { points: HandicapPoint[]; name:
           {/* recessive grid + y-axis labels */}
           {ticks.map((t) => (
             <g key={t}>
-              <line x1={PAD.left} x2={W - PAD.right} y1={y(t)} y2={y(t)} stroke="rgb(13 13 12 / 0.08)" />
+              <line x1={PAD.left} x2={W - PAD.right} y1={y(t)} y2={y(t)} style={{ stroke: "var(--line)" }} />
               <text
                 x={PAD.left - 10}
                 y={y(t)}
@@ -108,7 +110,7 @@ export function HandicapChart({ points, name }: { points: HandicapPoint[]; name:
               x2={x(active)}
               y1={PAD.top}
               y2={PAD.top + plotH}
-              stroke="rgb(13 13 12 / 0.25)"
+              style={{ stroke: "var(--muted)" }}
               strokeDasharray="3 3"
             />
           ) : null}
@@ -116,7 +118,7 @@ export function HandicapChart({ points, name }: { points: HandicapPoint[]; name:
           <path
             d={path}
             fill="none"
-            stroke={LINE}
+            style={LINE}
             strokeWidth={2}
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -129,8 +131,7 @@ export function HandicapChart({ points, name }: { points: HandicapPoint[]; name:
                 cx={x(i)}
                 cy={y(p.value)}
                 r={i === shown ? 6 : 4.5}
-                fill={LINE}
-                stroke="#fff"
+                style={MARKER}
                 strokeWidth={2}
               />
               {/* generous invisible hit target */}
@@ -151,14 +152,14 @@ export function HandicapChart({ points, name }: { points: HandicapPoint[]; name:
 
         {/* tooltip */}
         <div
-          className="pointer-events-none absolute -translate-x-1/2 -translate-y-full border border-line bg-white px-3 py-1.5 text-center shadow-md transition-all duration-200"
+          className="pointer-events-none absolute -translate-x-1/2 -translate-y-full border border-line bg-surface px-3 py-1.5 text-center shadow-md transition-all duration-200"
           style={{
             left: `${Math.min(Math.max((x(shown) / W) * 100, 12), 88)}%`,
             top: `${(y(tip.value) / H) * 100}%`,
             marginTop: -12,
           }}
         >
-          <span className="block font-serif text-lg leading-none text-ink">{tip.value}</span>
+          <span className="block font-serif text-lg leading-none text-fg">{tip.value}</span>
           <span className="block text-[0.65rem] uppercase tracking-[0.14em] text-muted">
             {tip.label}
           </span>
@@ -170,7 +171,7 @@ export function HandicapChart({ points, name }: { points: HandicapPoint[]; name:
         {points.map((p) => (
           <div key={p.label} className="flex gap-1.5">
             <dt>{p.label}</dt>
-            <dd className="font-semibold text-ink">{p.value}</dd>
+            <dd className="font-semibold text-fg">{p.value}</dd>
           </div>
         ))}
       </dl>

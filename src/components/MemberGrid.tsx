@@ -32,10 +32,10 @@ function MemberCard({
     <button
       type="button"
       onClick={onOpen}
-      className="reveal-on-scroll group relative flex flex-col overflow-hidden border border-line bg-white text-left transition-all duration-500 hover:border-gold/60 hover:shadow-[0_30px_60px_-35px_rgba(148,112,29,0.6)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold"
+      className="reveal-on-scroll group relative flex flex-col overflow-hidden border border-line bg-surface text-left transition-all duration-500 hover:border-gold/60 hover:shadow-[0_30px_60px_-35px_rgba(148,112,29,0.6)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold"
       aria-haspopup="dialog"
     >
-      <div className="relative aspect-[4/5] overflow-hidden bg-cream">
+      <div className="relative aspect-[4/5] overflow-hidden bg-surface-2">
         <Image
           src={member.photo}
           alt={member.name}
@@ -61,7 +61,7 @@ function MemberCard({
         </span>
       </div>
       <div className="flex min-w-0 flex-1 flex-col p-3.5 sm:p-5">
-        <span className="font-serif text-lg leading-tight break-words text-ink sm:text-2xl">
+        <span className="font-serif text-lg leading-tight break-words text-fg sm:text-2xl">
           {member.name}
         </span>
         <span className="mt-1 text-sm font-serif italic leading-snug text-gold-deep sm:text-base">
@@ -81,7 +81,7 @@ function MemberProfile({ member, wins }: { member: Member; wins: WinsByName[stri
   return (
     <div className="grid md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:items-start">
       {/* Shown at the photo's own 7:10 ratio so nothing is cropped */}
-      <div className="bg-cream px-16 pb-8 pt-14 md:sticky md:top-0 md:p-0">
+      <div className="bg-surface-2 px-16 pb-8 pt-14 md:sticky md:top-0 md:p-0">
         <Image
           src={member.photo}
           alt={member.name}
@@ -98,22 +98,22 @@ function MemberProfile({ member, wins }: { member: Member; wins: WinsByName[stri
             {member.status}
           </span>
         </div>
-        <h2 className="mt-4 font-serif text-4xl leading-tight break-words text-ink md:text-5xl">{member.name}</h2>
+        <h2 className="mt-4 font-serif text-4xl leading-tight break-words text-fg md:text-5xl">{member.name}</h2>
         <p className="mt-1 font-serif text-xl italic text-gold-deep">{member.nickname}</p>
 
         <dl className="mt-6 grid grid-cols-2 gap-px border border-line bg-line">
-          <div className="bg-white p-4">
+          <div className="bg-surface p-4">
             <dt className="eyebrow">From</dt>
-            <dd className="mt-1 font-serif text-lg text-ink">{member.hometown ?? "—"}</dd>
+            <dd className="mt-1 font-serif text-lg text-fg">{member.hometown ?? "—"}</dd>
           </div>
-          <div className="bg-white p-4">
+          <div className="bg-surface p-4">
             <dt className="eyebrow">Current HCP</dt>
-            <dd className="mt-1 font-serif text-lg text-ink">{currentHandicap(member)}</dd>
+            <dd className="mt-1 font-serif text-lg text-fg">{currentHandicap(member)}</dd>
           </div>
         </dl>
 
         {wins.length > 0 ? (
-          <div className="mt-6 flex items-center gap-4 border border-gold/50 bg-cream p-4">
+          <div className="mt-6 flex items-center gap-4 border border-gold/50 bg-surface-2 p-4">
             <BlackJacketEmblem wins={wins.length} size={44} />
             <div>
               <p className="eyebrow">Black Jack-et Champion</p>
@@ -122,7 +122,7 @@ function MemberProfile({ member, wins }: { member: Member; wins: WinsByName[stri
                   <li key={w.slug}>
                     <Link
                       href={`/tour/events/${w.slug}`}
-                      className="font-serif text-lg text-ink underline decoration-gold/50 underline-offset-4 hover:decoration-gold"
+                      className="font-serif text-lg text-fg underline decoration-gold/50 underline-offset-4 hover:decoration-gold"
                     >
                       {w.name} {w.year}
                     </Link>
@@ -133,13 +133,13 @@ function MemberProfile({ member, wins }: { member: Member; wins: WinsByName[stri
           </div>
         ) : null}
 
-        <p className="mt-6 leading-relaxed text-ink-soft">{member.bio}</p>
+        <p className="mt-6 leading-relaxed text-fg-soft">{member.bio}</p>
 
         <ul className="mt-5 flex flex-wrap gap-2">
           {member.signatures.map((s) => (
             <li
               key={s}
-              className="border border-gold/40 px-3 py-1 text-[0.66rem] font-medium uppercase tracking-[0.14em] text-ink-soft"
+              className="border border-gold/40 px-3 py-1 text-[0.66rem] font-medium uppercase tracking-[0.14em] text-fg-soft"
             >
               {s}
             </li>
@@ -153,7 +153,7 @@ function MemberProfile({ member, wins }: { member: Member; wins: WinsByName[stri
         {member.hawkeye ? (
           <div className="mt-8 border-t border-line pt-6">
             <p className="eyebrow">Hawkeye Swimming & Diving</p>
-            <p className="mt-2 text-ink-soft">
+            <p className="mt-2 text-fg-soft">
               {member.hawkeye.events} · {member.hawkeye.study} · through {member.hawkeye.lastSeason}
             </p>
             <p className="mt-1 text-sm text-muted">{member.hawkeye.highlights.join(" · ")}</p>
@@ -188,7 +188,7 @@ export function MemberGrid({ members, wins }: { members: Member[]; wins: WinsByN
           // a click on the backdrop lands on the <dialog> itself
           if (e.target === e.currentTarget) e.currentTarget.close();
         }}
-        className="m-auto max-h-[92vh] w-[calc(100%-2rem)] max-w-5xl overflow-y-auto bg-white p-0 text-ink shadow-2xl"
+        className="m-auto max-h-[92vh] w-[calc(100%-2rem)] max-w-5xl overflow-y-auto bg-surface p-0 text-fg shadow-2xl"
         aria-label={selected ? `${selected.name} profile` : "Member profile"}
       >
         {selected ? (

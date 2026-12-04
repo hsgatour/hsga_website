@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { site } from "@/lib/site";
+import { ThemeToggle } from "./ThemeToggle";
 
 const items = [...site.nav, ...site.tourTabs.slice(1)];
 
@@ -39,7 +40,7 @@ export function MobileMenu() {
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-controls="mobile-menu"
-        className="flex h-10 items-center gap-2 text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-ink"
+        className="flex h-10 items-center gap-2 text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-fg"
       >
         Menu
         <span
@@ -50,7 +51,7 @@ export function MobileMenu() {
       {open ? (
         <div
           id="mobile-menu"
-          className="absolute right-0 top-12 w-52 border border-line bg-white p-5 shadow-xl"
+          className="absolute right-0 top-12 w-52 border border-line bg-surface p-5 shadow-xl"
         >
           <ul className="flex flex-col gap-1">
             {items.map((item) => {
@@ -62,7 +63,7 @@ export function MobileMenu() {
                     onClick={() => setOpen(false)}
                     aria-current={active ? "page" : undefined}
                     className={`block py-2.5 text-[0.78rem] font-semibold uppercase tracking-[0.22em] ${
-                      active ? "text-gold-deep" : "text-ink-soft hover:text-ink"
+                      active ? "text-gold-deep" : "text-fg-soft hover:text-fg"
                     }`}
                   >
                     {item.label}
@@ -71,6 +72,12 @@ export function MobileMenu() {
               );
             })}
           </ul>
+          <div className="mt-4 flex items-center justify-between border-t border-line pt-4">
+            <span className="text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-muted">
+              Dark mode
+            </span>
+            <ThemeToggle />
+          </div>
         </div>
       ) : null}
     </div>

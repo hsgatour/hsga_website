@@ -8,7 +8,7 @@ export function SiteFooter() {
     <footer className="mt-auto bg-ink text-white/70">
       <div className="h-px bg-gradient-to-r from-transparent via-gold to-transparent" aria-hidden />
       <div className="mx-auto grid max-w-6xl gap-10 px-6 py-14 md:grid-cols-[auto_1fr_auto] md:items-center">
-        <Image src={seal} alt="HSGA seal" width={72} height={72} className="h-18 w-18 rounded-full" />
+        <Image src={seal} alt="HSGA seal" width={72} height={72} className="seal h-18 w-18" />
         <div>
           <p className="font-serif text-2xl text-white">{site.name}</p>
           <p className="mt-2 text-sm text-gold">Est. {site.founded} · Iowa City</p>

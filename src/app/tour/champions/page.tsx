@@ -15,7 +15,7 @@ export default function ChampionsPage() {
   return (
     <section className="mx-auto max-w-6xl px-6 py-20">
       <SectionHeading eyebrow="Roll of Champions" title="The Black Jack-et" />
-      <p className="-mt-4 mb-12 max-w-2xl text-lg leading-relaxed text-ink-soft">
+      <p className="-mt-4 mb-12 max-w-2xl text-lg leading-relaxed text-fg-soft">
         Acquired at the Iowa City Goodwill for six dollars. Worn by the champion for the rest of the
         day, until concluded by showering. Defended a Major later.
       </p>
@@ -27,9 +27,9 @@ export default function ChampionsPage() {
             <li key={event.slug} className="reveal-on-scroll">
               <Link
                 href={`/tour/events/${event.slug}`}
-                className="group block border border-line bg-white transition-shadow duration-500 hover:shadow-[0_30px_60px_-35px_rgba(148,112,29,0.6)]"
+                className="group block border border-line bg-surface transition-shadow duration-500 hover:shadow-[0_30px_60px_-35px_rgba(148,112,29,0.6)]"
               >
-                <div className="relative aspect-[4/5] overflow-hidden bg-cream">
+                <div className="relative aspect-[4/5] overflow-hidden bg-surface-2">
                   {member ? (
                     <Image
                       src={member.photo}
@@ -48,7 +48,7 @@ export default function ChampionsPage() {
                   </span>
                 </div>
                 <div className="p-6">
-                  <p className="font-serif text-2xl text-ink">{event.champion}</p>
+                  <p className="font-serif text-2xl text-fg">{event.champion}</p>
                   <p className="mt-1 text-sm text-muted">
                     {event.name} · {event.venue}
                   </p>

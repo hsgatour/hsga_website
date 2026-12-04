@@ -41,11 +41,11 @@ export default function MembersPage() {
 
       {/* Legend */}
       <section className="mx-auto max-w-6xl px-6 pb-28">
-        <div className="flex flex-col gap-5 border-t border-line pt-8 text-sm text-ink-soft sm:flex-row sm:gap-10">
+        <div className="flex flex-col gap-5 border-t border-line pt-8 text-sm text-fg-soft sm:flex-row sm:gap-10">
           <p className="flex items-center gap-3">
             <BlackJacketEmblem size={30} />
             <span>
-              <span className="font-semibold text-ink">Black Jack-et Champion</span> — has won a
+              <span className="font-semibold text-fg">Black Jack-et Champion</span> — has won a
               Black Jack-et Championship Major. A number marks multiple wins.
             </span>
           </p>
@@ -56,7 +56,7 @@ export default function MembersPage() {
             <span>Officer of the Association.</span>
           </p>
           <p className="flex items-center gap-3">
-            <span className="font-serif text-2xl text-ink">HCP</span>
+            <span className="font-serif text-2xl text-fg">HCP</span>
             <span>Current handicap index.</span>
           </p>
         </div>

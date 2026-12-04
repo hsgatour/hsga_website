@@ -70,6 +70,17 @@ for (const [vp, opts] of Object.entries(viewports)) {
     for (const problem of await page.evaluate(findOverflow)) note(vp, path, problem);
   }
 
+  // Each section in the opposite theme, chosen via the switch's stored preference
+  for (const [theme, path] of [["dark", "/"], ["dark", "/members"], ["light", "/tour"]]) {
+    await page.goto(BASE + path, { waitUntil: "networkidle" });
+    await page.evaluate((t) => localStorage.setItem("hsga-theme", t), theme);
+    await page.reload({ waitUntil: "networkidle" });
+    const name = path === "/" ? "home" : path.slice(1);
+    if (vp !== "small") await page.screenshot({ path: `${OUT}/${vp}-${name}-${theme}.png`, fullPage: true });
+    for (const problem of await page.evaluate(findOverflow)) note(vp, `${path} (${theme})`, problem);
+  }
+  await page.evaluate(() => localStorage.removeItem("hsga-theme"));
+
   // Member profile dialog
   await page.goto(`${BASE}/members`, { waitUntil: "networkidle" });
   await page.locator("button[aria-haspopup=dialog]").first().click();

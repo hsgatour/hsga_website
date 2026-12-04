@@ -29,7 +29,7 @@ function PhotoGrid({ title, images }: { title: string; images: EventImage[] }) {
       <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
         {images.map((img) => (
           <li key={img.src}>
-            <a href={img.src} target="_blank" rel="noopener" className="block overflow-hidden border border-line bg-white">
+            <a href={img.src} target="_blank" rel="noopener" className="block overflow-hidden border border-line bg-surface">
               <Image
                 src={img.src}
                 alt={img.alt}
@@ -48,7 +48,7 @@ function PhotoGrid({ title, images }: { title: string; images: EventImage[] }) {
 
 function ComingSoon({ title, body }: { title: string; body: string }) {
   return (
-    <div className="border border-dashed border-gold/50 bg-white/50 p-8 text-center">
+    <div className="border border-dashed border-gold/50 bg-surface/50 p-8 text-center">
       <p className="eyebrow">{title}</p>
       <p className="mt-2 text-muted">{body}</p>
     </div>
@@ -77,13 +77,13 @@ export default async function EventPage({ params }: Params) {
         <p className="eyebrow reveal">
           Tour Event {toRoman(event.order)} · {event.blackJacket ? "Major" : event.series}
         </p>
-        <h1 className="reveal reveal-delay-1 mt-5 font-serif text-5xl font-medium leading-[1.05] text-ink md:text-7xl">
+        <h1 className="reveal reveal-delay-1 mt-5 font-serif text-5xl font-medium leading-[1.05] text-fg md:text-7xl">
           {event.name}
         </h1>
         <div className="gold-rule reveal reveal-delay-2 mx-auto mt-8 max-w-xs" aria-hidden>
           <span className="text-[0.6rem]">◆</span>
         </div>
-        <p className="reveal reveal-delay-2 mx-auto mt-8 max-w-2xl font-serif text-2xl leading-snug text-ink-soft">
+        <p className="reveal reveal-delay-2 mx-auto mt-8 max-w-2xl font-serif text-2xl leading-snug text-fg-soft">
           {event.summary}
         </p>
       </section>
@@ -91,9 +91,9 @@ export default async function EventPage({ params }: Params) {
       <section className="mx-auto max-w-6xl px-6 pb-24">
         <dl className="grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
           {facts.map(([label, value]) => (
-            <div key={label} className="bg-white p-6">
+            <div key={label} className="bg-surface p-6">
               <dt className="eyebrow">{label}</dt>
-              <dd className="mt-2 flex items-center gap-3 font-serif text-xl text-ink">
+              <dd className="mt-2 flex items-center gap-3 font-serif text-xl text-fg">
                 {label === "Champion" && event.champion ? <BlackJacketEmblem size={30} /> : null}
                 {value}
               </dd>
@@ -111,16 +111,16 @@ export default async function EventPage({ params }: Params) {
           <div className="space-y-12">
             <div>
               <p className="eyebrow">The Venue</p>
-              <p className="mt-4 text-lg leading-relaxed text-ink-soft">{event.venueNote}</p>
+              <p className="mt-4 text-lg leading-relaxed text-fg-soft">{event.venueNote}</p>
             </div>
             <div>
               <p className="eyebrow">Format</p>
-              <p className="mt-4 text-lg text-ink-soft">
+              <p className="mt-4 text-lg text-fg-soft">
                 {event.format}
                 {event.blackJacket ? (
                   <>
                     {" "}·{" "}
-                    <Link href="/tour/rules" className="underline decoration-gold underline-offset-4 hover:text-ink">
+                    <Link href="/tour/rules" className="underline decoration-gold underline-offset-4 hover:text-fg">
                       Major Rules
                     </Link>
                   </>
@@ -132,8 +132,8 @@ export default async function EventPage({ params }: Params) {
               <ul className="mt-4 space-y-5">
                 {event.traditions.map((t) => (
                   <li key={t.name}>
-                    <p className="font-serif text-xl text-ink">{t.name}</p>
-                    <p className="mt-1 leading-relaxed text-ink-soft">{t.detail}</p>
+                    <p className="font-serif text-xl text-fg">{t.name}</p>
+                    <p className="mt-1 leading-relaxed text-fg-soft">{t.detail}</p>
                   </li>
                 ))}
               </ul>
@@ -150,7 +150,7 @@ export default async function EventPage({ params }: Params) {
             )}
           </div>
 
-          <aside className="self-start border border-line bg-white/85">
+          <aside className="self-start border border-line bg-surface/85">
             <div className="flex items-center justify-between bg-ink px-6 py-4">
               <p className="eyebrow text-gold!">The Field</p>
               <p className="eyebrow text-white/60!">HCP</p>
@@ -165,7 +165,7 @@ export default async function EventPage({ params }: Params) {
                       className="flex items-center justify-between gap-4 border-b border-line px-6 py-4 last:border-b-0"
                     >
                       <span className="flex min-w-0 items-center gap-3">
-                        <span className="font-serif text-xl break-words text-ink">{name}</span>
+                        <span className="font-serif text-xl break-words text-fg">{name}</span>
                         {name === event.champion ? <BlackJacketEmblem size={26} /> : null}
                       </span>
                       <span className="shrink-0 font-serif text-lg text-muted">
@@ -187,7 +187,7 @@ export default async function EventPage({ params }: Params) {
         <p className="mt-20 text-center">
           <Link
             href="/tour/events"
-            className="text-[0.72rem] font-semibold uppercase tracking-[0.24em] text-gold-deep hover:text-ink"
+            className="text-[0.72rem] font-semibold uppercase tracking-[0.24em] text-gold-deep hover:text-fg"
           >
             ← All Tour events
           </Link>
