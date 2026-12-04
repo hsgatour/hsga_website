@@ -31,8 +31,7 @@ appears on that member's card automatically. To add an event, add an object with
 `order`; its page is generated from the `slug`. To extend someone's handicap chart, append a
 `{ label, value }` point to their `handicap` array (one point draws as a flat line).
 
-Member photos live in `src/assets/members/`. The Commissioner's portrait is a placeholder in
-`src/components/CommissionerPortrait.tsx` until the real image is added.
+Member photos live in `src/assets/members/`; the Commissioner's portrait is `src/assets/commissioner.jpg`.
 
 ## Design
 
