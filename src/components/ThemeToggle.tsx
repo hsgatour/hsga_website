@@ -2,11 +2,11 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useSyncExternalStore } from "react";
-import { defaultThemeFor, THEME_KEY, type Theme } from "@/lib/theme";
+import { sectionDefaults, sectionFor, themeKey, type Section, type Theme } from "@/lib/theme";
 
-function readStoredTheme(): Theme | null {
+function readStoredTheme(section: Section): Theme | null {
   try {
-    const v = localStorage.getItem(THEME_KEY);
+    const v = localStorage.getItem(themeKey(section));
     return v === "light" || v === "dark" ? v : null;
   } catch {
     return null;
@@ -28,25 +28,27 @@ const getTheme = (): Theme => (document.documentElement.dataset.theme === "dark"
 /**
  * Keeps the section default in step with client-side navigation: walking into
  * the Tour turns the lights down, walking out turns them back up — unless the
- * visitor has chosen a theme with the switch.
+ * visitor has flipped the switch in that section.
  */
 export function ThemeSync() {
   const pathname = usePathname();
   useEffect(() => {
-    applyTheme(readStoredTheme() ?? defaultThemeFor(pathname));
+    const section = sectionFor(pathname);
+    applyTheme(readStoredTheme(section) ?? sectionDefaults[section]);
   }, [pathname]);
   return null;
 }
 
-/** Light/dark slider. The choice is remembered and then applies site-wide. */
+/** Light/dark slider. The choice is remembered for the current section only. */
 export function ThemeToggle({ className = "" }: { className?: string }) {
+  const pathname = usePathname();
   const theme = useSyncExternalStore(subscribe, getTheme, () => "light" as Theme);
   const dark = theme === "dark";
 
   const toggle = () => {
     const next: Theme = dark ? "light" : "dark";
     try {
-      localStorage.setItem(THEME_KEY, next);
+      localStorage.setItem(themeKey(sectionFor(pathname)), next);
     } catch {
       // private mode: still switch for this page view
     }
