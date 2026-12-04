@@ -1,3 +1,13 @@
+export type EventImage = { src: string; alt: string; width: number; height: number };
+
+/** Files live in public/events/<slug>/ and are referenced by URL path. */
+export type EventMedia = {
+  /** The event's program (the PDF deck sent out beforehand). */
+  program?: string;
+  gallery?: EventImage[];
+  scorecards?: EventImage[];
+};
+
 export type HsgaEvent = {
   slug: string;
   /** Position on the Tour, oldest = 1. Used for ordering and the "Tour Event" number. */
@@ -5,7 +15,7 @@ export type HsgaEvent = {
   name: string;
   /** Series line shown above the name, e.g. "The Black Jack-et Championship". */
   series: string;
-  /** True when the Black Jack-et was on the line. */
+  /** True for Majors: the Black Jack-et is on the line and Major Rules apply. */
   blackJacket: boolean;
   /** ISO date when known; leave undefined until confirmed. */
   date?: string;
@@ -21,6 +31,7 @@ export type HsgaEvent = {
   summary: string;
   venueNote: string;
   traditions: { name: string; detail: string }[];
+  media?: EventMedia;
 };
 
 const BLACK_JACKET = "The Black Jack-et Championship";
@@ -41,6 +52,7 @@ export const events: HsgaEvent[] = [
     format: STROKE_PLAY,
     champion: "Forrest White",
     field: ["Forrest White", "Michal Brzus", "Isaak Webb", "RJ Hemmingsen"],
+    media: { program: "/events/homecoming-major-2025/program.pdf" },
     summary:
       "Where it all began. Four Hawkeye swimmers came home for Homecoming weekend, played for a six-dollar jacket, and founded an Association. Forrest White became the first man to wear it.",
     venueNote:
@@ -81,6 +93,7 @@ export const events: HsgaEvent[] = [
       "Steve Fiolic",
       "Jack Smith",
     ],
+    media: { program: "/events/bachelor-major-2026/program.pdf" },
     summary:
       "Weston Credit’s bachelor weekend took the Tour out of Iowa for the first time. The field doubled to eight, four rookies made their debuts, and RJ Hemmingsen took the Black Jacket off the defending champion’s shoulders.",
     venueNote:
@@ -154,6 +167,9 @@ export function getEvent(slug: string): HsgaEvent | undefined {
 
 /** Newest first. */
 export const eventsNewestFirst = [...events].sort((a, b) => b.order - a.order);
+
+export const majors = eventsNewestFirst.filter((e) => e.blackJacket);
+export const otherEvents = eventsNewestFirst.filter((e) => !e.blackJacket);
 
 /** Black Jack-et Championships that have a recorded champion, newest first. */
 export const championships = eventsNewestFirst.filter((e) => e.blackJacket && e.champion);
