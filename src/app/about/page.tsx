@@ -91,16 +91,16 @@ export default function AboutPage() {
           {timeline.map((item) => (
             <li key={item.title} className="reveal-on-scroll relative pb-14 pl-10 last:pb-0">
               <span
-                className="absolute -left-[7px] top-2 h-3.5 w-3.5 rotate-45 border border-gold bg-white"
+                className="absolute -left-[7px] top-2 h-3.5 w-3.5 rotate-45 border border-gold bg-surface"
                 aria-hidden
               />
               <p className="eyebrow">{item.when}</p>
-              <h3 className="mt-2 font-serif text-3xl text-ink">{item.title}</h3>
-              <p className="mt-4 text-lg leading-relaxed text-ink-soft">{item.body}</p>
+              <h3 className="mt-2 font-serif text-3xl text-fg">{item.title}</h3>
+              <p className="mt-4 text-lg leading-relaxed text-fg-soft">{item.body}</p>
               {item.href ? (
                 <Link
                   href={item.href}
-                  className="mt-4 inline-block text-[0.7rem] font-semibold uppercase tracking-[0.22em] text-gold-deep hover:text-ink"
+                  className="mt-4 inline-block text-[0.7rem] font-semibold uppercase tracking-[0.22em] text-gold-deep hover:text-fg"
                 >
                   Event page →
                 </Link>
@@ -116,7 +116,7 @@ export default function AboutPage() {
           {officers.map((o) => (
             <div key={o.role} className="flex flex-col gap-1 py-5 sm:flex-row sm:items-baseline sm:justify-between">
               <dt className="eyebrow">{o.role}</dt>
-              <dd className="font-serif text-2xl text-ink">
+              <dd className="font-serif text-2xl text-fg">
                 <Link href={o.href} className="hover:text-gold-deep">
                   {o.name}
                 </Link>
@@ -130,9 +130,9 @@ export default function AboutPage() {
         <SectionHeading eyebrow="Traditions" title="How we do things" />
         <div className="grid gap-px border border-line bg-line sm:grid-cols-2">
           {traditions.map((t) => (
-            <div key={t.name} className="bg-white/80 p-8 md:p-10">
-              <h3 className="font-serif text-2xl text-ink">{t.name}</h3>
-              <p className="mt-3 leading-relaxed text-ink-soft">{t.body}</p>
+            <div key={t.name} className="bg-surface/80 p-8 md:p-10">
+              <h3 className="font-serif text-2xl text-fg">{t.name}</h3>
+              <p className="mt-3 leading-relaxed text-fg-soft">{t.body}</p>
             </div>
           ))}
         </div>

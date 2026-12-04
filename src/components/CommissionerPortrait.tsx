@@ -5,7 +5,7 @@ import { commissioner } from "@/lib/site";
 /** Official portrait of the Tour Commissioner, cropped to the 4:5 frame used for members. */
 export function CommissionerPortrait({ className = "" }: { className?: string }) {
   return (
-    <div className={`relative aspect-[4/5] overflow-hidden bg-cream ${className}`}>
+    <div className={`relative aspect-[4/5] overflow-hidden bg-surface-2 ${className}`}>
       <Image
         src={portrait}
         alt={`${commissioner.name}, ${commissioner.title}`}

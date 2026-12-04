@@ -1,49 +1,26 @@
 @import "tailwindcss";
 
 /*
- * HSGA palette — white that slowly warms into Hawkeye gold as you scroll.
- * Gold values are sampled from the seal and the Tour mark.
+ * HSGA palette. Two themes share one set of semantic tokens:
+ *   light — white that slowly warms into Hawkeye gold as you scroll (default site)
+ *   dark  — black that slowly warms into gold (default for the Tour section)
+ * `ink` and the golds are brand colours and never change; `fg`, `surface`,
+ * `line` and friends follow the theme. The theme lives on <html data-theme>.
  */
 :root {
   --ink: #0d0d0c;
-  --ink-soft: #3a3832;
-  --muted: #77715f;
-  --paper: #ffffff;
-  --cream: #fbf7ec;
   --gold: #c8a03c;
-  --gold-deep: #94701d;
   --gold-bright: #f0bd1d;
+
+  --fg: #0d0d0c;
+  --fg-soft: #3a3832;
+  --muted: #77715f;
+  --surface: #ffffff;
+  --surface-2: #fbf7ec;
   --line: rgb(13 13 12 / 0.1);
-}
-
-@theme inline {
-  --color-ink: var(--ink);
-  --color-ink-soft: var(--ink-soft);
-  --color-muted: var(--muted);
-  --color-paper: var(--paper);
-  --color-cream: var(--cream);
-  --color-gold: var(--gold);
-  --color-gold-deep: var(--gold-deep);
-  --color-gold-bright: var(--gold-bright);
-  --color-line: var(--line);
-  --font-serif: var(--font-cormorant);
-  --font-sans: var(--font-inter);
-}
-
-html {
-  color-scheme: light;
-  scroll-behavior: smooth;
-}
-
-/*
- * The body background propagates to the canvas and is positioned against the
- * root element, which is as tall as the content — so the gradient stretches
- * over the whole page: pure white at the top, gold by the footer.
- */
-body {
-  min-height: 100vh;
-  background-color: var(--paper);
-  background-image: linear-gradient(
+  --gold-deep: #94701d;
+  --page-base: #ffffff;
+  --page-gradient: linear-gradient(
     180deg,
     #ffffff 0%,
     #ffffff 22%,
@@ -52,9 +29,69 @@ body {
     #f0dca3 82%,
     #e6c66f 100%
   );
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --fg: #f4efe2;
+  --fg-soft: #d3ccba;
+  --muted: #a39c89;
+  --surface: #16140f;
+  --surface-2: #1f1b13;
+  --line: rgb(255 255 255 / 0.12);
+  --gold-deep: #d6b15a;
+  --page-base: #0a0a09;
+  --page-gradient: linear-gradient(
+    180deg,
+    #0a0a09 0%,
+    #0a0a09 22%,
+    #110f0b 42%,
+    #1f190e 62%,
+    #3a2c11 82%,
+    #6b5119 100%
+  );
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-gold: var(--gold);
+  --color-gold-bright: var(--gold-bright);
+  --color-gold-deep: var(--gold-deep);
+  --color-fg: var(--fg);
+  --color-fg-soft: var(--fg-soft);
+  --color-muted: var(--muted);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --font-serif: var(--font-cormorant);
+  --font-sans: var(--font-inter);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/*
+ * The body background propagates to the canvas and is positioned against the
+ * root element, which is as tall as the content — so the gradient stretches
+ * over the whole page and reaches gold by the footer.
+ */
+body {
+  min-height: 100vh;
+  background-color: var(--page-base);
+  background-image: var(--page-gradient);
   background-repeat: no-repeat;
-  color: var(--ink);
+  color: var(--fg);
   font-family: var(--font-sans), system-ui, sans-serif;
+  transition:
+    background-color 400ms ease,
+    color 400ms ease;
+}
+
+/* The seal artwork sits on a white square; clip to its outer black ring. */
+.seal {
+  clip-path: circle(46.4% at 50% 50%);
 }
 
 ::selection {

@@ -19,7 +19,7 @@ export default function TourLayout({ children }: { children: ReactNode }) {
             width={220}
             height={220}
             priority
-            className="reveal h-44 w-44 md:h-56 md:w-56"
+            className="reveal h-44 w-44 mix-blend-lighten md:h-56 md:w-56"
           />
           <div className="text-center md:text-left">
             <p className="eyebrow reveal text-gold!">Hawkeye Swammer Golf Association</p>

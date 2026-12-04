@@ -17,7 +17,7 @@ export function TourButton({ className = "" }: { className?: string }) {
       href={site.tour.href}
       aria-current={active ? "page" : undefined}
       className={`inline-flex items-center gap-2 rounded-full bg-gold-bright px-6 py-2.5 text-[0.75rem] font-bold uppercase tracking-[0.22em] text-ink shadow-[0_6px_18px_-6px_rgba(200,160,60,0.9)] ring-1 ring-gold-deep/30 transition-all duration-300 hover:-translate-y-px hover:bg-gold hover:shadow-[0_10px_24px_-8px_rgba(148,112,29,0.9)] ${
-        active ? "ring-2 ring-ink" : ""
+        active ? "ring-2 ring-fg" : ""
       } ${className}`}
     >
       {site.tour.label}
@@ -41,8 +41,8 @@ export function Nav({ className = "" }: { className?: string }) {
                 aria-current={active ? "page" : undefined}
                 className={`relative py-2 text-[0.78rem] font-semibold uppercase tracking-[0.22em] transition-colors duration-300 after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:bg-gold after:transition-transform after:duration-500 ${
                   active
-                    ? "text-ink after:scale-x-100"
-                    : "text-ink-soft after:scale-x-0 hover:text-ink hover:after:scale-x-100"
+                    ? "text-fg after:scale-x-100"
+                    : "text-fg-soft after:scale-x-0 hover:text-fg hover:after:scale-x-100"
                 }`}
               >
                 {item.label}

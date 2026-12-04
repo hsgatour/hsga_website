@@ -26,9 +26,9 @@ export default function TourOverview() {
       <section className="mx-auto max-w-6xl px-6 pt-16">
         <dl className="grid grid-cols-3 gap-px border border-line bg-line md:grid-cols-4">
           {stats.map((s) => (
-            <div key={s.label} className="flex flex-col-reverse bg-white px-3 py-6 text-center sm:px-6 sm:py-8">
+            <div key={s.label} className="flex flex-col-reverse bg-surface px-3 py-6 text-center sm:px-6 sm:py-8">
               <dt className="eyebrow mt-2 tracking-[0.16em]! sm:tracking-[0.28em]!">{s.label}</dt>
-              <dd className="font-serif text-4xl text-ink sm:text-5xl">{s.value}</dd>
+              <dd className="font-serif text-4xl text-fg sm:text-5xl">{s.value}</dd>
             </div>
           ))}
           {reigning ? (
@@ -50,7 +50,7 @@ export default function TourOverview() {
           <SectionHeading eyebrow="Latest" title={latest.name} />
           <Link
             href="/tour/events"
-            className="mb-10 text-[0.72rem] font-semibold uppercase tracking-[0.24em] text-gold-deep hover:text-ink"
+            className="mb-10 text-[0.72rem] font-semibold uppercase tracking-[0.24em] text-gold-deep hover:text-fg"
           >
             All events →
           </Link>
@@ -61,16 +61,16 @@ export default function TourOverview() {
         >
           <span>
             <span className="eyebrow block">Tour Event {toRoman(latest.order)}</span>
-            <span className="mt-2 block font-serif text-2xl text-ink">{latest.dateLabel}</span>
+            <span className="mt-2 block font-serif text-2xl text-fg">{latest.dateLabel}</span>
           </span>
           <span>
             <span className="eyebrow block">Venue</span>
-            <span className="mt-2 block font-serif text-2xl text-ink">{latest.venue}</span>
+            <span className="mt-2 block font-serif text-2xl text-fg">{latest.venue}</span>
             <span className="text-muted">{latest.location}</span>
           </span>
           <span>
             <span className="eyebrow block">{latest.blackJacket ? "Champion" : "Format"}</span>
-            <span className="mt-2 block font-serif text-2xl text-ink">
+            <span className="mt-2 block font-serif text-2xl text-fg">
               {latest.blackJacket ? latest.champion ?? "To be engraved" : latest.format}
             </span>
           </span>
@@ -82,10 +82,10 @@ export default function TourOverview() {
         <div className="grid gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:items-center">
           <CommissionerPortrait className="mx-auto w-full max-w-sm ring-1 ring-gold/50 md:max-w-none" />
           <div>
-            <p className="font-serif text-4xl text-ink">{commissioner.name}</p>
+            <p className="font-serif text-4xl text-fg">{commissioner.name}</p>
             <p className="eyebrow mt-2">{commissioner.title}</p>
-            <p className="mt-6 text-lg leading-relaxed text-ink-soft">{commissioner.bio}</p>
-            <blockquote className="mt-8 border-l-2 border-gold pl-6 font-serif text-2xl italic text-ink">
+            <p className="mt-6 text-lg leading-relaxed text-fg-soft">{commissioner.bio}</p>
+            <blockquote className="mt-8 border-l-2 border-gold pl-6 font-serif text-2xl italic text-fg">
               “{commissioner.quote}”
             </blockquote>
           </div>

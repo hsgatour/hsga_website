@@ -15,14 +15,14 @@ function EventRow({ event }: { event: HsgaEvent }) {
   return (
     <Link
       href={`/tour/events/${event.slug}`}
-      className={`reveal-on-scroll group transition-colors duration-500 last:border-b-0 hover:bg-white/60 ${ROW}`}
+      className={`reveal-on-scroll group transition-colors duration-500 last:border-b-0 hover:bg-surface/60 ${ROW}`}
     >
       <div>
         <p className="eyebrow">Tour Event {toRoman(event.order)}</p>
         <p className="mt-1 text-sm text-muted">{event.year}</p>
       </div>
       <div className="min-w-0">
-        <p className="font-serif text-3xl text-ink">{event.name}</p>
+        <p className="font-serif text-3xl text-fg">{event.name}</p>
         <p className="mt-1 text-muted">
           {event.venue} · {event.location}
         </p>
@@ -33,7 +33,7 @@ function EventRow({ event }: { event: HsgaEvent }) {
             <BlackJacketEmblem size={34} />
             <span>
               <span className="eyebrow block tracking-[0.2em]!">Champion</span>
-              <span className="font-serif text-xl text-ink">{event.champion ?? "To be engraved"}</span>
+              <span className="font-serif text-xl text-fg">{event.champion ?? "To be engraved"}</span>
             </span>
           </>
         ) : (
@@ -52,9 +52,9 @@ export default function EventsPage() {
     <>
       <section className="mx-auto max-w-6xl px-6 pt-20">
         <SectionHeading eyebrow="The Black Jack-et Championship" title="The Majors" />
-        <p className="-mt-4 mb-10 max-w-2xl text-lg leading-relaxed text-ink-soft">
+        <p className="-mt-4 mb-10 max-w-2xl text-lg leading-relaxed text-fg-soft">
           Handicap-adjusted stroke play under the{" "}
-          <Link href="/tour/rules" className="underline decoration-gold underline-offset-4 hover:text-ink">
+          <Link href="/tour/rules" className="underline decoration-gold underline-offset-4 hover:text-fg">
             Major Rules
           </Link>
           , with the Black Jack-et on the line.
@@ -63,7 +63,7 @@ export default function EventsPage() {
           <div className={`reveal-on-scroll ${ROW}`}>
             <p className="eyebrow">Tour Event {toRoman(events.length + 1)}</p>
             <div>
-              <p className="font-serif text-3xl text-ink">Next Major</p>
+              <p className="font-serif text-3xl text-fg">Next Major</p>
               <p className="mt-1 text-muted">Date and venue to be announced by the Commissioner</p>
             </div>
             <span className="text-[0.7rem] font-semibold uppercase tracking-[0.22em] text-muted">TBA</span>
