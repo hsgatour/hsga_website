@@ -1,11 +1,30 @@
-export type EventImage = { src: string; alt: string; width: number; height: number };
+import type { StaticImageData } from "next/image";
 
-/** Files live in public/events/<slug>/ and are referenced by URL path. */
+import homecomingChampion from "@/assets/events/homecoming-major-2025/champion-forrest-white.jpg";
+import homecomingCasino from "@/assets/events/homecoming-major-2025/riverside-casino.jpg";
+import homecomingField from "@/assets/events/homecoming-major-2025/the-field.jpg";
+import bachelorChampion1 from "@/assets/events/bachelor-major-2026/champion-rj-hemmingsen-1.jpg";
+import bachelorChampion2 from "@/assets/events/bachelor-major-2026/champion-rj-hemmingsen-2.jpg";
+import bachelorField from "@/assets/events/bachelor-major-2026/the-field.jpg";
+import tripCourse from "@/assets/events/not-a-golf-trip-2026/on-the-course.jpg";
+import tripCard1 from "@/assets/events/not-a-golf-trip-2026/scorecard-1.jpg";
+import tripCard2 from "@/assets/events/not-a-golf-trip-2026/scorecard-2.jpg";
+import tripCard3 from "@/assets/events/not-a-golf-trip-2026/scorecard-3.jpg";
+import stevesChampion1 from "@/assets/events/steves-wedding-major-2026/champion-michal-brzus-1.jpg";
+import stevesChampion2 from "@/assets/events/steves-wedding-major-2026/champion-michal-brzus-2.jpg";
+
+/** Photos live in src/assets/events/<slug>/ (imported, so they get blur placeholders). */
+export type EventImage = { image: StaticImageData; alt: string; caption?: string };
+
 export type EventMedia = {
-  /** The event's program (the PDF deck sent out beforehand). */
+  /** The event's program (the PDF deck sent out beforehand); lives in public/events/<slug>/. */
   program?: string;
-  gallery?: EventImage[];
+  /** The champion in the Black Jack-et. Majors only. */
+  champion?: EventImage[];
+  /** Official championship scorecards. */
   scorecards?: EventImage[];
+  /** Everything else from the weekend, shown in the photo carousel. */
+  gallery?: EventImage[];
 };
 
 export type HsgaEvent = {
@@ -52,7 +71,20 @@ export const events: HsgaEvent[] = [
     format: STROKE_PLAY,
     champion: "Forrest White",
     field: ["Forrest White", "Michal Brzus", "Isaak Webb", "RJ Hemmingsen"],
-    media: { program: "/events/homecoming-major-2025/program.pdf" },
+    media: {
+      program: "/events/homecoming-major-2025/program.pdf",
+      champion: [
+        {
+          image: homecomingChampion,
+          alt: "Forrest White in the Black Jacket, holding his scorecard",
+          caption: "The first man to wear it",
+        },
+      ],
+      gallery: [
+        { image: homecomingCasino, alt: "Four members with Herky at Riverside Casino", caption: "Herky at the casino" },
+        { image: homecomingField, alt: "Seven members outside the clubhouse", caption: "Homecoming weekend" },
+      ],
+    },
     summary:
       "Where it all began. Four Hawkeye swimmers came home for Homecoming weekend, played for a six-dollar jacket, and founded an Association. Forrest White became the first man to wear it.",
     venueNote:
@@ -93,7 +125,16 @@ export const events: HsgaEvent[] = [
       "Steve Fiolic",
       "Jack Smith",
     ],
-    media: { program: "/events/bachelor-major-2026/program.pdf" },
+    media: {
+      program: "/events/bachelor-major-2026/program.pdf",
+      champion: [
+        { image: bachelorChampion1, alt: "RJ Hemmingsen in the Black Jacket on the course" },
+        { image: bachelorChampion2, alt: "Portrait of RJ Hemmingsen in the Black Jacket" },
+      ],
+      gallery: [
+        { image: bachelorField, alt: "The bachelor party lined up on a tee box", caption: "The bachelor party" },
+      ],
+    },
     summary:
       "Weston Credit’s bachelor weekend took the Tour out of Iowa for the first time. The field doubled to eight, four rookies made their debuts, and RJ Hemmingsen took the Black Jacket off the defending champion’s shoulders.",
     venueNote:
@@ -123,6 +164,14 @@ export const events: HsgaEvent[] = [
     location: "Augusta, Michigan",
     format: "Wedding first, golf second (officially)",
     field: [],
+    media: {
+      gallery: [
+        { image: tripCourse, alt: "Three golfers on a green at Stoatin Brae", caption: "Not a golf trip" },
+        { image: tripCard1, alt: "Handwritten scorecard", caption: "Scorecard" },
+        { image: tripCard2, alt: "Handwritten scorecard", caption: "Scorecard" },
+        { image: tripCard3, alt: "Handwritten scorecard", caption: "Scorecard" },
+      ],
+    },
     summary:
       "Weston Credit got married, and the Association was there to see it. This was, for the record, not a golf trip. The clubs simply happened to be in the car, and Stoatin Brae simply happened to be nearby.",
     venueNote:
@@ -148,6 +197,12 @@ export const events: HsgaEvent[] = [
     format: STROKE_PLAY,
     champion: "Michal Brzus",
     field: [],
+    media: {
+      champion: [
+        { image: stevesChampion1, alt: "Michal Brzus in the Black Jacket, thumbs up on the course" },
+        { image: stevesChampion2, alt: "Portrait of Michal Brzus in the Black Jacket" },
+      ],
+    },
     summary:
       "Steve Fiolic’s wedding brought the Tour back to where it started. On the course that hosted the very first Major, Michal Brzus won the Black Jacket.",
     venueNote:

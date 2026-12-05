@@ -13,7 +13,7 @@ Stack: Next.js 16 (App Router), TypeScript, Tailwind CSS v4, pnpm. Deploys on Ve
 | `/members` | Founding members and the 2026 rookie class |
 | `/tour` | HSGA Tour overview: Tour logo, reigning champion, latest event, the Commissioner |
 | `/tour/events` | Every Tour event, newest first |
-| `/tour/events/[slug]` | One page per event (scorecards and gallery placeholders) |
+| `/tour/events/[slug]` | One page per event: champion photos, program, scorecards, photo carousel |
 | `/tour/champions` | Roll of Black Jack-et champions |
 | `/tour/rules` | Standard Rules (Rules of Golf) and the Major Rules |
 
@@ -33,9 +33,10 @@ appears on that member's card automatically. To add an event, add an object with
 `order`; its page is generated from the `slug`. To extend someone's handicap chart, append a
 `{ label, value }` point to their `handicap` array (one point draws as a flat line).
 
-Event files live in `public/events/<slug>/`: the program PDF (`program.pdf`) and any photos or
-scorecards. List them under the event's `media` in `events.ts` (`program`, `gallery`, `scorecards`;
-images need `width`/`height`).
+An event's program PDF lives in `public/events/<slug>/program.pdf`. Event photos live in
+`src/assets/events/<slug>/` (about 2000px on the long side, metadata stripped). Import them at the top of
+`events.ts` and list them under the event's `media`: `champion` (the winner in the jacket, shown near the
+top), `scorecards` (official championship cards) and `gallery` (everything else, in the carousel).
 
 Member photos live in `src/assets/members/`; the Commissioner's portrait is `src/assets/commissioner.jpg`.
 

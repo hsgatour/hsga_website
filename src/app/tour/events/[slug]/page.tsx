@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import { BlackJacketEmblem } from "@/components/BlackJacketEmblem";
+import { PhotoCarousel } from "@/components/PhotoCarousel";
 import { ProgramViewer } from "@/components/ProgramViewer";
 import { events, getEvent, toRoman, type EventImage } from "@/lib/events";
 import { currentHandicap, members } from "@/lib/members";
@@ -28,17 +29,51 @@ function PhotoGrid({ title, images }: { title: string; images: EventImage[] }) {
       <p className="eyebrow">{title}</p>
       <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
         {images.map((img) => (
-          <li key={img.src}>
-            <a href={img.src} target="_blank" rel="noopener" className="block overflow-hidden border border-line bg-surface">
+          <li key={img.image.src}>
+            <a href={img.image.src} target="_blank" rel="noopener" className="block overflow-hidden border border-line bg-surface">
               <Image
-                src={img.src}
+                src={img.image}
                 alt={img.alt}
-                width={img.width}
-                height={img.height}
+                placeholder="blur"
                 sizes="(min-width: 640px) 33vw, 50vw"
                 className="aspect-[4/3] h-auto w-full object-cover transition-transform duration-700 hover:scale-[1.03]"
               />
             </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** The champion in the Black Jack-et: the photos that matter most, given pride of place. */
+function ChampionPhotos({ champion, images }: { champion: string; images: EventImage[] }) {
+  return (
+    <div className="mt-16">
+      <div className="mb-6 flex items-center gap-4">
+        <BlackJacketEmblem size={40} />
+        <div>
+          <p className="eyebrow">In the Black Jack-et</p>
+          <p className="mt-1 font-serif text-3xl text-fg md:text-4xl">{champion}</p>
+        </div>
+      </div>
+      <ul className={`grid gap-4 ${images.length > 1 ? "grid-cols-2" : "max-w-md grid-cols-1"}`}>
+        {images.map((img) => (
+          <li key={img.image.src} className="reveal-on-scroll">
+            <figure className="overflow-hidden border border-line bg-surface-2">
+              <Image
+                src={img.image}
+                alt={img.alt}
+                placeholder="blur"
+                sizes={images.length > 1 ? "(min-width: 1152px) 560px, 50vw" : "448px"}
+                className="aspect-[3/4] h-auto w-full object-cover"
+              />
+              {img.caption ? (
+                <figcaption className="bg-ink px-4 py-3 text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-gold-bright">
+                  {img.caption}
+                </figcaption>
+              ) : null}
+            </figure>
           </li>
         ))}
       </ul>
@@ -101,6 +136,10 @@ export default async function EventPage({ params }: Params) {
           ))}
         </dl>
 
+        {event.champion && event.media?.champion?.length ? (
+          <ChampionPhotos champion={event.champion} images={event.media.champion} />
+        ) : null}
+
         {event.media?.program ? (
           <div className="mt-16">
             <ProgramViewer src={event.media.program} title={event.name} />
@@ -139,15 +178,13 @@ export default async function EventPage({ params }: Params) {
               </ul>
             </div>
             {event.media?.scorecards?.length ? (
-              <PhotoGrid title="Scorecards" images={event.media.scorecards} />
-            ) : (
-              <ComingSoon title="Scorecards" body="Final scores and the full leaderboard will be posted here." />
-            )}
-            {event.media?.gallery?.length ? (
-              <PhotoGrid title="Gallery" images={event.media.gallery} />
-            ) : (
-              <ComingSoon title="Gallery" body="Photos from the weekend are on their way." />
-            )}
+              <PhotoGrid title="Official Scorecards" images={event.media.scorecards} />
+            ) : event.blackJacket ? (
+              <ComingSoon
+                title="Official Scorecards"
+                body="The championship scorecards and final leaderboard will be posted here."
+              />
+            ) : null}
           </div>
 
           <aside className="self-start border border-line bg-surface/85">
@@ -182,6 +219,14 @@ export default async function EventPage({ params }: Params) {
               Current handicaps shown. Scores to be added.
             </p>
           </aside>
+        </div>
+
+        <div className="mt-20 border-t border-line pt-16">
+          {event.media?.gallery?.length ? (
+            <PhotoCarousel images={event.media.gallery} />
+          ) : (
+            <ComingSoon title="Photos" body="Photos from the weekend are on their way." />
+          )}
         </div>
 
         <p className="mt-20 text-center">
