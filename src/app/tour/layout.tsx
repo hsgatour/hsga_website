@@ -2,10 +2,12 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import tourLogo from "@/assets/hsga-tour.jpg";
 import { TourTabs } from "@/components/Nav";
+import { ScrollToTop } from "@/components/ScrollToTop";
 
 export default function TourLayout({ children }: { children: ReactNode }) {
   return (
     <>
+      <ScrollToTop />
       {/*
         The Tour banner: pure black behind the Tour mark on the left, warming to
         gold on the right. Phones get a diagonal so the centred title stays on black.
