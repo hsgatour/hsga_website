@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import type { EventImage } from "@/lib/events";
 
 function Arrow({ dir, onClick, label }: { dir: "prev" | "next"; onClick: () => void; label: string }) {
@@ -46,7 +46,8 @@ function slideStyle(offset: number, img: EventImage): CSSProperties {
 export function PhotoCarousel({ images }: { images: EventImage[] }) {
   const n = images.length;
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const swipeRef = useRef<{ x: number; moved: boolean } | null>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const swipeRef = useRef<{ x: number; y: number; moved: boolean } | null>(null);
   const [current, setCurrent] = useState(0);
   const [viewing, setViewing] = useState(false);
 
@@ -55,6 +56,60 @@ export function PhotoCarousel({ images }: { images: EventImage[] }) {
   const open = () => {
     setViewing(true);
     dialogRef.current?.showModal();
+  };
+
+  // Two-finger trackpad swipes and horizontal mouse wheels arrive as wheel events, not
+  // pointer drags: one gesture (including its inertia tail) moves one photo.
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el || n < 2) return;
+    let acc = 0;
+    let locked = false;
+    let quiet: ReturnType<typeof setTimeout> | undefined;
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; // vertical: let the page scroll
+      e.preventDefault(); // and keep the browser from treating it as back/forward
+      clearTimeout(quiet);
+      quiet = setTimeout(() => {
+        locked = false;
+        acc = 0;
+      }, 180);
+      if (locked) return;
+      acc += e.deltaX;
+      if (Math.abs(acc) > 40) {
+        locked = true;
+        setCurrent((c) => (((c + (acc > 0 ? 1 : -1)) % n) + n) % n);
+      }
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => {
+      el.removeEventListener("wheel", onWheel);
+      clearTimeout(quiet);
+    };
+  }, [n]);
+
+  // Finger or mouse drag. The release is watched on the window so a swipe that ends
+  // outside the stage (or that the browser cancels mid-gesture) still counts.
+  const startSwipe = (e: ReactPointerEvent) => {
+    if (n < 2 || (e.pointerType === "mouse" && e.button !== 0)) return;
+    const start = { x: e.clientX, y: e.clientY, moved: false };
+    swipeRef.current = start;
+    let lastX = e.clientX;
+    const move = (ev: PointerEvent) => {
+      lastX = ev.clientX;
+      if (Math.abs(ev.clientX - start.x) > 10) start.moved = true;
+    };
+    const end = (ev: PointerEvent) => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", end);
+      window.removeEventListener("pointercancel", end);
+      const x = ev.type === "pointercancel" ? lastX : ev.clientX;
+      const dx = x - start.x;
+      if (Math.abs(dx) > 40) setCurrent((c) => (((c + (dx < 0 ? 1 : -1)) % n) + n) % n);
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", end);
+    window.addEventListener("pointercancel", end);
   };
 
   // Arrow keys browse the full-size viewer while it is open.
@@ -94,18 +149,10 @@ export function PhotoCarousel({ images }: { images: EventImage[] }) {
           if (e.key === "ArrowRight") go(current + 1);
           if (e.key === "ArrowLeft") go(current - 1);
         }}
-        onPointerDown={(e) => {
-          swipeRef.current = { x: e.clientX, moved: false };
-        }}
-        onPointerMove={(e) => {
-          const s = swipeRef.current;
-          if (s && Math.abs(e.clientX - s.x) > 10) s.moved = true;
-        }}
-        onPointerUp={(e) => {
-          const s = swipeRef.current;
-          if (s && Math.abs(e.clientX - s.x) > 40) go(current + (e.clientX < s.x ? 1 : -1));
-        }}
-        className="relative h-80 touch-pan-y select-none overflow-hidden [--step:42vw] [perspective:1400px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold sm:h-96 sm:[--step:15rem] md:h-[30rem] md:[--step:19rem]"
+        ref={stageRef}
+        onPointerDown={startSwipe}
+        onDragStart={(e) => e.preventDefault()}
+        className="relative h-80 cursor-grab touch-pan-y select-none overflow-hidden overscroll-x-contain active:cursor-grabbing [--step:42vw] [perspective:1400px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold sm:h-96 sm:[--step:15rem] md:h-[30rem] md:[--step:19rem]"
       >
         <ul className="absolute inset-0 [transform-style:preserve-3d]">
           {images.map((img, i) => {
@@ -127,7 +174,7 @@ export function PhotoCarousel({ images }: { images: EventImage[] }) {
                     else go(i);
                   }}
                   aria-label={isCurrent ? `View full size: ${img.alt}` : `Show photo: ${img.alt}`}
-                  className="relative block h-full w-full overflow-hidden border border-line bg-surface-2 shadow-[0_40px_70px_-30px_rgba(0,0,0,0.55)]"
+                  className="relative block h-full w-full touch-pan-y overflow-hidden border border-line bg-surface-2 shadow-[0_40px_70px_-30px_rgba(0,0,0,0.55)]"
                 >
                   <Image
                     src={img.image}
