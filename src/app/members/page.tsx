@@ -29,6 +29,7 @@ export default function MembersPage() {
       members: members.filter((m) => m.debut === event.slug),
     }))
     .filter((c) => c.members.length > 0);
+  const honorary = members.filter((m) => m.status === "Honorary Member");
 
   return (
     <>
@@ -45,6 +46,13 @@ export default function MembersPage() {
           <MemberGrid members={c.members} wins={wins} />
         </section>
       ))}
+
+      {honorary.length > 0 ? (
+        <section className="mx-auto max-w-6xl px-6 pb-20">
+          <p className="eyebrow mb-8">Honorary Members</p>
+          <MemberGrid members={honorary} wins={wins} />
+        </section>
+      ) : null}
 
       {/* Legend */}
       <section className="mx-auto max-w-6xl px-6 pb-28">
