@@ -2,9 +2,11 @@ import type { StaticImageData } from "next/image";
 import forrestWhite from "@/assets/members/forrest-white.jpg";
 import isaakWebb from "@/assets/members/isaak-webb.jpg";
 import jackSmith from "@/assets/members/jack-smith.jpg";
+import kellyHackett from "@/assets/members/kelly-hackett.jpg";
 import mattKamin from "@/assets/members/matt-kamin.jpg";
 import michalBrzus from "@/assets/members/michal-brzus.jpg";
 import rjHemmingsen from "@/assets/members/rj-hemmingsen.jpg";
+import samDumford from "@/assets/members/sam-dumford.jpg";
 import steveFiolic from "@/assets/members/steve-fiolic.jpg";
 import westonCredit from "@/assets/members/weston-credit.jpg";
 
@@ -29,6 +31,8 @@ export type Member = {
   name: string;
   nickname: string;
   status: MemberStatus;
+  /** Slug of the Tour event where the member made their debut; groups the members page. */
+  debut: string;
   /** Association office, if any. */
   office?: string;
   photo: StaticImageData;
@@ -49,6 +53,8 @@ const HOMECOMING = "Homecoming ’25";
 const BACHELOR = "Bachelor ’26";
 const homecoming = (value: number): HandicapPoint => ({ label: HOMECOMING, value, event: "homecoming-major-2025" });
 const bachelor = (value: number): HandicapPoint => ({ label: BACHELOR, value, event: "bachelor-major-2026" });
+const STEVES = "Steve’s Wedding ’26";
+const stevesWedding = (value: number): HandicapPoint => ({ label: STEVES, value, event: "steves-wedding-major-2026" });
 
 export const members: Member[] = [
   {
@@ -56,13 +62,14 @@ export const members: Member[] = [
     name: "Michal Brzus",
     nickname: "Dr. Meow · Polish Bryson Jr.",
     status: "Founding Member",
+    debut: "homecoming-major-2025",
     office: "President",
     photo: michalBrzus,
     hometown: "Bodaczów, Poland",
     handicap: [
       homecoming(14.8),
       bachelor(14),
-      { label: "Steve’s Wedding ’26", value: 12, event: "steves-wedding-major-2026" },
+      stevesWedding(12),
       { label: "Today", value: 9.9 },
     ],
     bio: "Host of the inaugural Homecoming Major, procurer of the Black Jacket, and the 2026 Steve’s Wedding Major champion. Swings the KRANK and keeps the field guessing: will it be kranking, or will we see the famous provisional?",
@@ -82,6 +89,7 @@ export const members: Member[] = [
     name: "Steve Fiolic",
     nickname: "Stev · Snake Eyes",
     status: "Rookie · Class of 2026",
+    debut: "bachelor-major-2026",
     office: "Vice President",
     photo: steveFiolic,
     hometown: "Urbandale, Iowa",
@@ -103,6 +111,7 @@ export const members: Member[] = [
     name: "Forrest White",
     nickname: "FoFo Bulldog",
     status: "Founding Member",
+    debut: "homecoming-major-2025",
     photo: forrestWhite,
     hometown: "Danville, California",
     handicap: [homecoming(14.3), bachelor(14)],
@@ -122,6 +131,7 @@ export const members: Member[] = [
     name: "RJ Hemmingsen",
     nickname: "Darth Raj",
     status: "Founding Member",
+    debut: "homecoming-major-2025",
     photo: rjHemmingsen,
     hometown: "Council Bluffs, Iowa",
     handicap: [homecoming(27.3), bachelor(27)],
@@ -141,6 +151,7 @@ export const members: Member[] = [
     name: "Isaak Webb",
     nickname: "Big Saak · Albatross Johnson",
     status: "Founding Member",
+    debut: "homecoming-major-2025",
     photo: isaakWebb,
     handicap: [homecoming(21.8), bachelor(21)],
     bio: "Self-declared future Masters champion. Excitement is guaranteed, the bucket hat is mandatory, and he always carries a spare ball. The only thing that has ever stopped him is the bad tech®.",
@@ -151,6 +162,7 @@ export const members: Member[] = [
     name: "Weston Credit",
     nickname: "The Groom",
     status: "Rookie · Class of 2026",
+    debut: "bachelor-major-2026",
     photo: westonCredit,
     hometown: "La Grange, Illinois",
     handicap: [bachelor(24)],
@@ -170,6 +182,7 @@ export const members: Member[] = [
     name: "Matt Kamin",
     nickname: "Mart",
     status: "Rookie · Class of 2026",
+    debut: "bachelor-major-2026",
     photo: mattKamin,
     hometown: "Dunlap, Illinois",
     handicap: [bachelor(27)],
@@ -189,6 +202,7 @@ export const members: Member[] = [
     name: "Jack Smith",
     nickname: "Daddy Jack",
     status: "Rookie · Class of 2026",
+    debut: "bachelor-major-2026",
     photo: jackSmith,
     hometown: "Stoke-on-Trent, England",
     handicap: [bachelor(30)],
@@ -203,6 +217,30 @@ export const members: Member[] = [
         "Big Ten medalist (relay)",
       ],
     },
+  },
+  {
+    slug: "kelly-hackett",
+    name: "Kelly Hackett",
+    nickname: "The Bride’s Dad",
+    status: "Rookie · Class of 2026",
+    debut: "steves-wedding-major-2026",
+    photo: kellyHackett,
+    // Self-reported in the Fiolic Invitational program.
+    handicap: [stevesWedding(4)],
+    bio: "The bride’s father and the most seasoned golfer in the Association, apparently a member at every course in Iowa. Made his Tour debut at Steve’s Wedding Major, where the occasional fifteen-foot putt was known to become a gimme.",
+    signatures: ["Member everywhere", "Generous gimmes", "Blue-jean dexterity"],
+  },
+  {
+    slug: "sam-dumford",
+    name: "Sam Dumford",
+    nickname: "Carly’s Husband",
+    status: "Rookie · Class of 2026",
+    debut: "steves-wedding-major-2026",
+    photo: samDumford,
+    // Self-reported in the Fiolic Invitational program.
+    handicap: [stevesWedding(12)],
+    bio: "A professional firefighter with a joke always at the ready and quick feet to match. Made his Tour debut at Steve’s Wedding Major.",
+    signatures: ["Firefighter", "Quick wit", "Red truck"],
   },
 ];
 

@@ -35,9 +35,9 @@ const timeline = [
     href: "/tour/events/not-a-golf-trip-2026",
   },
   {
-    when: "2026",
+    when: "Aug 2026",
     title: "Steve’s Wedding Major",
-    body: "Steve Fiolic’s wedding brought the Tour home to Blue Top Ridge, where it all started. Michal Brzus won the Black Jacket.",
+    body: "Hours before his wedding, Steve Fiolic hosted the Fiolic Invitational at Quail Creek: nine holes, a field of twelve and two new members in Kelly Hackett and Sam Dumford. Michal Brzus won the Black Jacket.",
     href: "/tour/events/steves-wedding-major-2026",
   },
   {
