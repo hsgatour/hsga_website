@@ -12,12 +12,20 @@ import tripCard2 from "@/assets/events/not-a-golf-trip-2026/scorecard-2.jpg";
 import tripCard3 from "@/assets/events/not-a-golf-trip-2026/scorecard-3.jpg";
 import stevesChampion1 from "@/assets/events/steves-wedding-major-2026/champion-michal-brzus-1.jpg";
 import stevesChampion2 from "@/assets/events/steves-wedding-major-2026/champion-michal-brzus-2.jpg";
+import andrewOttavianelli from "@/assets/events/steves-wedding-major-2026/players/andrew-ottavianelli.jpg";
+import justinWinnett from "@/assets/events/steves-wedding-major-2026/players/justin-winnett.jpg";
 
 /** Photos live in src/assets/events/<slug>/ (imported, so they get blur placeholders). */
 export type EventImage = { image: StaticImageData; alt: string; caption?: string };
 
+/** A player in an event's field who is not a member of the Association. */
+export type Guest = { name: string; photo: StaticImageData; note: string };
+
 export type EventMedia = {
-  /** The event's program (the PDF deck sent out beforehand); lives in public/events/<slug>/. */
+  /**
+   * The event's program as sent to the field, in public/events/<slug>/: a PDF deck
+   * (program.pdf) or a standalone web page (program.html).
+   */
   program?: string;
   /** The champion in the Black Jack-et. Majors only. */
   champion?: EventImage[];
@@ -47,6 +55,8 @@ export type HsgaEvent = {
   champion?: string;
   /** Empty array means the field has not been recorded yet. */
   field: string[];
+  /** Field players who are not members, with their photos. */
+  guests?: Guest[];
   summary: string;
   venueNote: string;
   traditions: { name: string; detail: string }[];
@@ -190,27 +200,55 @@ export const events: HsgaEvent[] = [
     name: "Steve’s Wedding Major",
     series: BLACK_JACKET,
     blackJacket: true,
+    date: "2026-08-01",
     year: 2026,
-    dateLabel: "2026 · Steve’s wedding weekend",
-    venue: "Blue Top Ridge at Riverside",
-    location: "Riverside, Iowa",
-    format: STROKE_PLAY,
+    dateLabel: "August 1, 2026",
+    venue: "Quail Creek",
+    location: "North Liberty, Iowa",
+    format: "Nine holes of stroke play · The Fiolic Invitational",
     champion: "Michal Brzus",
-    field: [],
+    field: [
+      "Michal Brzus",
+      "Kelly Hackett",
+      "Steve Fiolic",
+      "Andrew Ottavianelli",
+      "RJ Hemmingsen",
+      "Forrest White",
+      "Weston Credit",
+      "Isaak Webb",
+      "Matt Kamin",
+      "Jack Smith",
+      "Sam Dumford",
+      "Justin Winnett",
+    ],
+    guests: [
+      { name: "Andrew Ottavianelli", photo: andrewOttavianelli, note: "The bride’s cousin" },
+      { name: "Justin Winnett", photo: justinWinnett, note: "Guest of the groom" },
+    ],
     media: {
+      program: "/events/steves-wedding-major-2026/program.html",
       champion: [
         { image: stevesChampion1, alt: "Michal Brzus in the Black Jacket, thumbs up on the course" },
         { image: stevesChampion2, alt: "Portrait of Michal Brzus in the Black Jacket" },
       ],
     },
     summary:
-      "Steve Fiolic’s wedding brought the Tour back to where it started. On the course that hosted the very first Major, Michal Brzus won the Black Jacket.",
+      "Hours before his wedding, Steve Fiolic hosted the Fiolic Invitational Championship: nine holes at Quail Creek and a field of twelve, the Tour’s largest yet, with the bride’s family in it. Michal Brzus won the Black Jacket.",
     venueNote:
-      "Back to Blue Top Ridge at Riverside Casino & Golf Resort — the home of the Homecoming Major and, so far, the only course to host two HSGA Majors.",
+      "A championship nine-hole layout in North Liberty: par 36 and 3,523 yards from the back tees, just over 2,700 from the front, so playable for every skill level in the field.",
     traditions: [
       {
-        name: "Full circle",
-        detail: "The first venue to host the Black Jack-et Championship twice.",
+        name: "The Fiolic Invitational",
+        detail:
+          "The groom built the event its own program: the contenders and their scouting reports, the course, the house rules and a Tournament Ambassador.",
+      },
+      {
+        name: "The groom’s immunity",
+        detail: "On his wedding day Steve held full immunity from criticism, valid that day only and revoked at the reception.",
+      },
+      {
+        name: "Two new members",
+        detail: "Kelly Hackett, the bride’s father, and Sam Dumford made their Tour debuts and joined the Association.",
       },
     ],
   },

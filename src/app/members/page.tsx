@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { BlackJacketEmblem } from "@/components/BlackJacketEmblem";
 import { MemberGrid, type WinsByName } from "@/components/MemberGrid";
 import { PageHero } from "@/components/PageHero";
-import { championships } from "@/lib/events";
+import { championships, events } from "@/lib/events";
 import { members } from "@/lib/members";
 
 export const metadata: Metadata = {
@@ -17,27 +17,34 @@ export default function MembersPage() {
     (wins[e.champion] ??= []).push({ slug: e.slug, name: e.name, year: e.year });
   }
 
-  const founders = members.filter((m) => m.status === "Founding Member");
-  const rookies = members.filter((m) => m.status !== "Founding Member");
+  // One section per class, in the order members joined: founders first, then each rookie class.
+  const classes = [...events]
+    .sort((a, b) => a.order - b.order)
+    .map((event, i) => ({
+      event,
+      label:
+        i === 0
+          ? `Founding Members · ${event.name.replace(/^The /, "")} ${event.year}`
+          : `Rookie Class · ${event.name.replace(/^The /, "")} ${event.year}`,
+      members: members.filter((m) => m.debut === event.slug),
+    }))
+    .filter((c) => c.members.length > 0);
 
   return (
     <>
       <PageHero eyebrow="The Membership" title="Members">
         <p>
-          Former Hawkeye swimmers who traded the pool for the fairway. Select a player for their
+          Former Hawkeye swimmers, and the company they keep, who traded the pool for the fairway. Select a player for their
           profile, Hawkeye career and handicap history.
         </p>
       </PageHero>
 
-      <section className="mx-auto max-w-6xl px-6 pb-20">
-        <p className="eyebrow mb-8">Founding Members · Homecoming 2025</p>
-        <MemberGrid members={founders} wins={wins} />
-      </section>
-
-      <section className="mx-auto max-w-6xl px-6 pb-16">
-        <p className="eyebrow mb-8">Rookie Class · Bachelor Major 2026</p>
-        <MemberGrid members={rookies} wins={wins} />
-      </section>
+      {classes.map((c) => (
+        <section key={c.event.slug} className="mx-auto max-w-6xl px-6 pb-20">
+          <p className="eyebrow mb-8">{c.label}</p>
+          <MemberGrid members={c.members} wins={wins} />
+        </section>
+      ))}
 
       {/* Legend */}
       <section className="mx-auto max-w-6xl px-6 pb-28">

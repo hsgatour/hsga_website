@@ -196,14 +196,31 @@ export default async function EventPage({ params }: Params) {
               <ul>
                 {event.field.map((name) => {
                   const m = member(name);
+                  const guest = event.guests?.find((g) => g.name === name);
+                  const photo = m?.photo ?? guest?.photo;
                   return (
                     <li
                       key={name}
-                      className="flex items-center justify-between gap-4 border-b border-line px-6 py-4 last:border-b-0"
+                      className="flex items-center justify-between gap-4 border-b border-line px-6 py-3 last:border-b-0"
                     >
                       <span className="flex min-w-0 items-center gap-3">
-                        <span className="font-serif text-xl break-words text-fg">{name}</span>
-                        {name === event.champion ? <BlackJacketEmblem size={26} /> : null}
+                        {photo ? (
+                          <Image
+                            src={photo}
+                            alt=""
+                            sizes="44px"
+                            className="h-11 w-11 shrink-0 rounded-full border border-gold/50 object-cover object-top"
+                          />
+                        ) : (
+                          <span className="h-11 w-11 shrink-0 rounded-full border border-line bg-surface-2" aria-hidden />
+                        )}
+                        <span className="min-w-0">
+                          <span className="flex items-center gap-2">
+                            <span className="font-serif text-xl break-words text-fg">{name}</span>
+                            {name === event.champion ? <BlackJacketEmblem size={24} /> : null}
+                          </span>
+                          {guest ? <span className="block text-xs text-muted">{guest.note}</span> : null}
+                        </span>
                       </span>
                       <span className="shrink-0 font-serif text-lg text-muted">
                         {(m && handicapAt(m, event.slug)) ?? "—"}
@@ -216,7 +233,7 @@ export default async function EventPage({ params }: Params) {
               <p className="px-6 py-8 text-muted">The field for this event will be added soon.</p>
             )}
             <p className="border-t border-line px-6 py-3 text-xs text-muted">
-              Official handicaps from the event program. Scores to be added.
+              Handicaps as recorded for this event. Scores to be added.
             </p>
           </aside>
         </div>

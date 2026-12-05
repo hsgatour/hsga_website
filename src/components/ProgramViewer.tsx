@@ -1,9 +1,36 @@
 /**
- * The event program (PDF deck). Desktop browsers show it inline; phones get a
- * button instead, because mobile browsers render embedded PDFs poorly (often just
- * the first page).
+ * The event program. A PDF deck shows inline on desktop; phones get a button instead,
+ * because mobile browsers render embedded PDFs poorly (often just the first page).
+ * A web-page program (program.html) scrolls inline on every screen size.
  */
 export function ProgramViewer({ src, title }: { src: string; title: string }) {
+  if (src.endsWith(".html")) {
+    return (
+      <div>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <p className="eyebrow">The Program</p>
+          <a
+            href={src}
+            target="_blank"
+            rel="noopener"
+            className="rounded-full bg-gold-bright px-5 py-2 text-[0.7rem] font-bold uppercase tracking-[0.2em] text-ink transition-colors hover:bg-gold"
+          >
+            Open full screen ↗
+          </a>
+        </div>
+        <div className="mt-4 border border-line bg-ink shadow-[0_30px_60px_-40px_rgba(13,13,12,0.5)]">
+          <iframe
+            src={src}
+            title={`${title} — program`}
+            sandbox="allow-popups allow-popups-to-escape-sandbox"
+            loading="lazy"
+            className="h-[75vh] w-full md:h-[85vh]"
+          />
+        </div>
+        <p className="mt-3 text-sm text-muted">The original program site, built for the field. Scroll inside it.</p>
+      </div>
+    );
+  }
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-4">
