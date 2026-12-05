@@ -58,8 +58,13 @@ export function PhotoCarousel({ images }: { images: EventImage[] }) {
     dialogRef.current?.showModal();
   };
 
-  // Two-finger trackpad swipes and horizontal mouse wheels arrive as wheel events, not
-  // pointer drags: one gesture (including its inertia tail) moves one photo.
+  // Mouse wheel and trackpad: scrolling over the stage steps through the photos, one
+  // per gesture (inertia included). Past the first or last photo the wheel goes back
+  // to scrolling the page, so the carousel never traps it.
+  const currentRef = useRef(current);
+  useEffect(() => {
+    currentRef.current = current;
+  }, [current]);
   useEffect(() => {
     const el = stageRef.current;
     if (!el || n < 2) return;
@@ -67,18 +72,21 @@ export function PhotoCarousel({ images }: { images: EventImage[] }) {
     let locked = false;
     let quiet: ReturnType<typeof setTimeout> | undefined;
     const onWheel = (e: WheelEvent) => {
-      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; // vertical: let the page scroll
-      e.preventDefault(); // and keep the browser from treating it as back/forward
+      const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      const dir = Math.sign(delta);
+      const target = currentRef.current + dir;
+      if (!locked && (dir === 0 || target < 0 || target >= n)) return; // at an end: page scrolls
+      e.preventDefault(); // also keeps a sideways swipe from going back/forward
       clearTimeout(quiet);
       quiet = setTimeout(() => {
         locked = false;
         acc = 0;
       }, 180);
       if (locked) return;
-      acc += e.deltaX;
+      acc += delta;
       if (Math.abs(acc) > 40) {
         locked = true;
-        setCurrent((c) => (((c + (acc > 0 ? 1 : -1)) % n) + n) % n);
+        setCurrent(target);
       }
     };
     el.addEventListener("wheel", onWheel, { passive: false });
