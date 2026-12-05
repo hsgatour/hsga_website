@@ -23,7 +23,6 @@ export function ProgramViewer({ src, title }: { src: string; title: string }) {
             src={src}
             title={`${title} — program`}
             sandbox="allow-popups allow-popups-to-escape-sandbox"
-            loading="lazy"
             className="h-[75vh] w-full md:h-[85vh]"
           />
         </div>
