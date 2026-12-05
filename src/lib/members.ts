@@ -10,8 +10,11 @@ import westonCredit from "@/assets/members/weston-credit.jpg";
 
 export type MemberStatus = "Founding Member" | "Rookie · Class of 2026";
 
-/** One handicap reading. `label` is what shows on the chart's x-axis. */
-export type HandicapPoint = { label: string; value: number };
+/**
+ * One handicap reading. `label` is what shows on the chart's x-axis; `event` is the
+ * slug of the Tour event it was the official (program) handicap for, if any.
+ */
+export type HandicapPoint = { label: string; value: number; event?: string };
 
 export type HawkeyeCareer = {
   /** Final season with the Hawkeyes, e.g. "2018–19". */
@@ -41,7 +44,11 @@ export type Member = {
 };
 
 /** Handicaps from the April 2026 field list unless a history is given. */
-const BACHELOR = "Bachelor Major ’26";
+// Official GHIN handicaps as printed in each event's program.
+const HOMECOMING = "Homecoming ’25";
+const BACHELOR = "Bachelor ’26";
+const homecoming = (value: number): HandicapPoint => ({ label: HOMECOMING, value, event: "homecoming-major-2025" });
+const bachelor = (value: number): HandicapPoint => ({ label: BACHELOR, value, event: "bachelor-major-2026" });
 
 export const members: Member[] = [
   {
@@ -53,8 +60,9 @@ export const members: Member[] = [
     photo: michalBrzus,
     hometown: "Bodaczów, Poland",
     handicap: [
-      { label: "Homecoming ’25", value: 14 },
-      { label: "Spring ’26", value: 12 },
+      homecoming(14.8),
+      bachelor(14),
+      { label: "Steve’s Wedding ’26", value: 12, event: "steves-wedding-major-2026" },
       { label: "Today", value: 9.9 },
     ],
     bio: "Host of the inaugural Homecoming Major, procurer of the Black Jacket, and the 2026 Steve’s Wedding Major champion. Swings the KRANK and keeps the field guessing: will it be kranking, or will we see the famous provisional?",
@@ -77,7 +85,7 @@ export const members: Member[] = [
     office: "Vice President",
     photo: steveFiolic,
     hometown: "Urbandale, Iowa",
-    handicap: [{ label: BACHELOR, value: 30 }],
+    handicap: [bachelor(30)],
     bio: "Having conquered the United States — and its citizenship exam — Steve set his sights on the Black Jacket. Plays Snake Eyes equipment, enjoys a legendary Slavic constitution, and hosted the Tour for his own wedding.",
     signatures: ["Snake Eyes tech", "Iron constitution", "Wedding Major host"],
     hawkeye: {
@@ -97,7 +105,7 @@ export const members: Member[] = [
     status: "Founding Member",
     photo: forrestWhite,
     hometown: "Danville, California",
-    handicap: [{ label: BACHELOR, value: 14 }],
+    handicap: [homecoming(14.3), bachelor(14)],
     bio: "The inaugural Black Jack-et champion. Flies in from California with an armada of the newest equipment and a champion’s taste in fine dining — he chose McDonald’s for the first Champion Dinner.",
     signatures: ["Inaugural champion", "Champion Dinner host", "Tour-van equipment"],
     hawkeye: {
@@ -116,7 +124,7 @@ export const members: Member[] = [
     status: "Founding Member",
     photo: rjHemmingsen,
     hometown: "Council Bluffs, Iowa",
-    handicap: [{ label: BACHELOR, value: 27 }],
+    handicap: [homecoming(27.3), bachelor(27)],
     bio: "Everyone’s favorite, and the Bachelor Major champion. Bombs drives with exotic tech and rolls putts with the scientifically proven L.A.B. Talk too much on the tee box, though, and Darth Raj® will be unleashed.",
     signatures: ["L.A.B. putter", "Long ball", "Darth Raj®"],
     hawkeye: {
@@ -134,7 +142,7 @@ export const members: Member[] = [
     nickname: "Big Saak · Albatross Johnson",
     status: "Founding Member",
     photo: isaakWebb,
-    handicap: [{ label: BACHELOR, value: 21 }],
+    handicap: [homecoming(21.8), bachelor(21)],
     bio: "Self-declared future Masters champion. Excitement is guaranteed, the bucket hat is mandatory, and he always carries a spare ball. The only thing that has ever stopped him is the bad tech®.",
     signatures: ["Bucket hat", "The spare ball", "Bad tech®"],
   },
@@ -145,7 +153,7 @@ export const members: Member[] = [
     status: "Rookie · Class of 2026",
     photo: westonCredit,
     hometown: "La Grange, Illinois",
-    handicap: [{ label: BACHELOR, value: 24 }],
+    handicap: [bachelor(24)],
     bio: "Missed the inaugural Homecoming Major, then made his debut at his own bachelor weekend on home turf at Mistwood. Later got married at Stoatin Brae — which was, officially, not a golf trip.",
     signatures: ["Home-course advantage", "Qi4D LS", "Wedding clause"],
     hawkeye: {
@@ -164,7 +172,7 @@ export const members: Member[] = [
     status: "Rookie · Class of 2026",
     photo: mattKamin,
     hometown: "Dunlap, Illinois",
-    handicap: [{ label: BACHELOR, value: 27 }],
+    handicap: [bachelor(27)],
     bio: "Skater turned golfer, freshly outfitted with a full bag of proven tech. After swing videos leaked ahead of the Bachelor Major, he arrived as the field’s dark horse.",
     signatures: ["Dark horse", "Full bag of tech", "Vertical surfaces"],
     hawkeye: {
@@ -183,7 +191,7 @@ export const members: Member[] = [
     status: "Rookie · Class of 2026",
     photo: jackSmith,
     hometown: "Stoke-on-Trent, England",
-    handicap: [{ label: BACHELOR, value: 30 }],
+    handicap: [bachelor(30)],
     bio: "Firm believer that practice is overrated. Brings British Isles golf heritage, dad strength, and Stoke City loyalty to the links — and mostly looks forward to fish and chips at the turn.",
     signatures: ["Dad strength", "Links heritage", "Stoke City #1 fan"],
     hawkeye: {
@@ -197,6 +205,11 @@ export const members: Member[] = [
     },
   },
 ];
+
+/** The official handicap a member carried into a given event, if recorded. */
+export function handicapAt(member: Member, eventSlug: string): number | undefined {
+  return member.handicap.find((p) => p.event === eventSlug)?.value;
+}
 
 export function currentHandicap(member: Member): number {
   return member.handicap[member.handicap.length - 1].value;
