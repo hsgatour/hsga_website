@@ -73,8 +73,8 @@ export const members: Member[] = [
       stevesWedding(12),
       { label: "Today", value: 9.9 },
     ],
-    bio: "Host of the inaugural Homecoming Major, procurer of the Black Jacket, and the 2026 Steve’s Wedding Major champion. Swings the KRANK and keeps the field guessing: will it be kranking, or will we see the famous provisional?",
-    signatures: ["The KRANK", "The provisional®", "Jacket procurement"],
+    bio: "Host of the inaugural Homecoming Major, procurer of the Black Jacket, and the 2026 Steve’s Wedding Major champion. A devoted Bryson disciple who keeps the field guessing: will we see the famous provisional?",
+    signatures: ["Bryson disciple", "The provisional®", "Jacket procurement"],
     hawkeye: {
       lastSeason: "2018–19",
       events: "Freestyle & butterfly",
@@ -95,8 +95,8 @@ export const members: Member[] = [
     photo: steveFiolic,
     hometown: "Urbandale, Iowa",
     handicap: [bachelor(30)],
-    bio: "Having conquered the United States — and its citizenship exam — Steve set his sights on the Black Jacket. Plays Snake Eyes equipment, enjoys a legendary Slavic constitution, and hosted the Tour for his own wedding.",
-    signatures: ["Snake Eyes tech", "Iron constitution", "Wedding Major host"],
+    bio: "Having conquered the United States — and its citizenship exam — Steve set his sights on the Black Jacket. Plays Snake Eyes equipment, enjoys a legendary Slavic constitution, and hosted the Tour for his own wedding, where he followed his father-in-law into the family business: second-generation swimcest.",
+    signatures: ["Snake Eyes tech", "Wedding Major host", "2nd-gen swimcest"],
     hawkeye: {
       lastSeason: "2019–20",
       events: "Freestyle",
@@ -136,8 +136,8 @@ export const members: Member[] = [
     photo: rjHemmingsen,
     hometown: "Council Bluffs, Iowa",
     handicap: [homecoming(27.3), bachelor(27)],
-    bio: "Everyone’s favorite, and the Bachelor Major champion. Bombs drives with exotic tech and rolls putts with the scientifically proven L.A.B. Talk too much on the tee box, though, and Darth Raj® will be unleashed.",
-    signatures: ["L.A.B. putter", "Long ball", "Darth Raj®"],
+    bio: "Everyone’s favorite, and the Bachelor Major champion. Bombs drives with exotic tech and rolls putts with the scientifically proven L.A.B. Talk too much on the tee box, though, and Darth Raj® will be unleashed. Also the Association’s only traitor swimcest: he married a swimmer from Iowa State.",
+    signatures: ["L.A.B. putter", "Darth Raj®", "Traitor swimcest"],
     hawkeye: {
       lastSeason: "2017–18",
       events: "Freestyle & butterfly",
@@ -167,8 +167,8 @@ export const members: Member[] = [
     photo: westonCredit,
     hometown: "La Grange, Illinois",
     handicap: [bachelor(24)],
-    bio: "Missed the inaugural Homecoming Major, then made his debut at his own bachelor weekend on home turf at Mistwood. Later got married at Stoatin Brae — which was, officially, not a golf trip.",
-    signatures: ["Home-course advantage", "Qi4D LS", "Wedding clause"],
+    bio: "Missed the inaugural Homecoming Major, then made his debut at his own bachelor weekend on home turf at Mistwood. Later got married at Stoatin Brae — which was, officially, not a golf trip — following his father’s lead to a fellow swimmer: second-generation swimcest.",
+    signatures: ["Home-course advantage", "Wedding clause", "2nd-gen swimcest"],
     hawkeye: {
       lastSeason: "2019–20",
       events: "Breaststroke",
@@ -228,8 +228,8 @@ export const members: Member[] = [
     photo: kellyHackett,
     // Self-reported in the Fiolic Invitational program.
     handicap: [stevesWedding(4)],
-    bio: "The original Hawkeye swammer: he swam for Iowa a generation before the rest of the membership, and married a Hawkeye swimmer too. The bride’s father, now a John Deere man, and apparently a member at every course in Iowa. Made his Tour debut at Steve’s Wedding Major.",
-    signatures: ["Original Hawkeye", "John Deere man", "Generous gimmes"],
+    bio: "The original Hawkeye swammer and the original Hawkeye swimcest: he swam for Iowa a generation before the rest of the membership and married a Hawkeye swimmer. Now a John Deere man, apparently a member at every course in Iowa, and the father-in-law who started the second generation. Made his Tour debut at Steve’s Wedding Major.",
+    signatures: ["Original Hawkeye", "OG swimcest", "John Deere man"],
   },
   {
     slug: "sam-dumford",
@@ -257,8 +257,8 @@ export const members: Member[] = [
     status: "Honorary Member",
     photo: robCredit,
     handicap: [],
-    bio: "Weston’s father and THE honorary member of the Association, styled the way they do it in Columbus. A lifelong Ohio State fan and a loyal Coors Light man, he swam at Denison, where he and his wife were both on the team: the original swim-team couple, a generation before the Hawkeyes.",
-    signatures: ["Ohio State faithful", "Coors Light", "Denison swimmer"],
+    bio: "Weston’s father and THE honorary member of the Association, styled the way they do it in Columbus. A lifelong Ohio State fan and a loyal Coors Light man, he swam at Denison and married a Denison swimmer: the original swimcest (n., when both halves of a couple swam on the same team), a tradition Weston has since carried on.",
+    signatures: ["Ohio State faithful", "Coors Light", "The original swimcest"],
   },
 ];
 
