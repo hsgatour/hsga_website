@@ -57,7 +57,7 @@ function MemberCard({
           <span className="block text-[0.55rem] font-semibold uppercase tracking-[0.2em] text-white/70">
             HCP
           </span>
-          <span className="font-serif text-2xl leading-none sm:text-3xl">{currentHandicap(member)}</span>
+          <span className="font-serif text-2xl leading-none sm:text-3xl">{currentHandicap(member) ?? "—"}</span>
         </span>
       </div>
       <div className="flex min-w-0 flex-1 flex-col p-3.5 sm:p-5">
@@ -108,7 +108,7 @@ function MemberProfile({ member, wins }: { member: Member; wins: WinsByName[stri
           </div>
           <div className="bg-surface p-4">
             <dt className="eyebrow">Current HCP</dt>
-            <dd className="mt-1 font-serif text-lg text-fg">{currentHandicap(member)}</dd>
+            <dd className="mt-1 font-serif text-lg text-fg">{currentHandicap(member) ?? "—"}</dd>
           </div>
         </dl>
 
@@ -147,7 +147,11 @@ function MemberProfile({ member, wins }: { member: Member; wins: WinsByName[stri
         </ul>
 
         <div className="mt-8 border-t border-line pt-6">
-          <HandicapChart points={member.handicap} name={member.name} />
+          {member.handicap.length > 0 ? (
+            <HandicapChart points={member.handicap} name={member.name} />
+          ) : (
+            <p className="text-sm text-muted">No handicap recorded yet.</p>
+          )}
         </div>
 
         {member.hawkeye ? (

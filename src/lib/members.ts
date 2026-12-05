@@ -6,11 +6,12 @@ import kellyHackett from "@/assets/members/kelly-hackett.jpg";
 import mattKamin from "@/assets/members/matt-kamin.jpg";
 import michalBrzus from "@/assets/members/michal-brzus.jpg";
 import rjHemmingsen from "@/assets/members/rj-hemmingsen.jpg";
+import robCredit from "@/assets/members/rob-credit.jpg";
 import samDumford from "@/assets/members/sam-dumford.jpg";
 import steveFiolic from "@/assets/members/steve-fiolic.jpg";
 import westonCredit from "@/assets/members/weston-credit.jpg";
 
-export type MemberStatus = "Founding Member" | "Rookie · Class of 2026";
+export type MemberStatus = "Founding Member" | "Rookie · Class of 2026" | "Honorary Member";
 
 /**
  * One handicap reading. `label` is what shows on the chart's x-axis; `event` is the
@@ -32,14 +33,14 @@ export type Member = {
   nickname: string;
   status: MemberStatus;
   /** Slug of the Tour event where the member made their debut; groups the members page. */
-  debut: string;
+  debut?: string;
   /** Association office, if any. */
   office?: string;
   photo: StaticImageData;
   hometown?: string;
   /**
    * Handicap readings, oldest first. A single reading means no history yet:
-   * the chart draws it as a flat line.
+   * the chart draws it as a flat line. Empty until one is recorded.
    */
   handicap: HandicapPoint[];
   bio: string;
@@ -60,7 +61,7 @@ export const members: Member[] = [
   {
     slug: "michal-brzus",
     name: "Michal Brzus",
-    nickname: "Dr. Meow · Polish Bryson Jr.",
+    nickname: "Dr. Meow",
     status: "Founding Member",
     debut: "homecoming-major-2025",
     office: "President",
@@ -160,7 +161,7 @@ export const members: Member[] = [
   {
     slug: "weston-credit",
     name: "Weston Credit",
-    nickname: "The Groom",
+    nickname: "Eastoff Debit",
     status: "Rookie · Class of 2026",
     debut: "bachelor-major-2026",
     photo: westonCredit,
@@ -221,7 +222,7 @@ export const members: Member[] = [
   {
     slug: "kelly-hackett",
     name: "Kelly Hackett",
-    nickname: "The Bride’s Dad",
+    nickname: "OG Swammer Golfer",
     status: "Rookie · Class of 2026",
     debut: "steves-wedding-major-2026",
     photo: kellyHackett,
@@ -242,6 +243,16 @@ export const members: Member[] = [
     bio: "A professional firefighter with a joke always at the ready and quick feet to match. Made his Tour debut at Steve’s Wedding Major.",
     signatures: ["Firefighter", "Quick wit", "Red truck"],
   },
+  {
+    slug: "rob-credit",
+    name: "Rob Credit",
+    nickname: "Honorary Member",
+    status: "Honorary Member",
+    photo: robCredit,
+    handicap: [],
+    bio: "An honorary member of the Hawkeye Swammer Golf Association.",
+    signatures: ["Honorary member"],
+  },
 ];
 
 /** The official handicap a member carried into a given event, if recorded. */
@@ -249,6 +260,7 @@ export function handicapAt(member: Member, eventSlug: string): number | undefine
   return member.handicap.find((p) => p.event === eventSlug)?.value;
 }
 
-export function currentHandicap(member: Member): number {
-  return member.handicap[member.handicap.length - 1].value;
+/** Latest handicap, or undefined if none has been recorded. */
+export function currentHandicap(member: Member): number | undefined {
+  return member.handicap.at(-1)?.value;
 }

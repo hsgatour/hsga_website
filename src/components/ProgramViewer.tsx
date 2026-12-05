@@ -22,7 +22,8 @@ export function ProgramViewer({ src, title }: { src: string; title: string }) {
           <iframe
             src={src}
             title={`${title} — program`}
-            sandbox="allow-popups allow-popups-to-escape-sandbox"
+            // No scripts run in it (none allowed); same-origin keeps it rendering in-process.
+            sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
             className="h-[75vh] w-full md:h-[85vh]"
           />
         </div>
