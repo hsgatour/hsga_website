@@ -6,7 +6,7 @@ import { BlackJacketEmblem } from "@/components/BlackJacketEmblem";
 import { PhotoCarousel } from "@/components/PhotoCarousel";
 import { ProgramViewer } from "@/components/ProgramViewer";
 import { events, getEvent, toRoman, type EventImage } from "@/lib/events";
-import { currentHandicap, members } from "@/lib/members";
+import { handicapAt, members } from "@/lib/members";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -206,7 +206,7 @@ export default async function EventPage({ params }: Params) {
                         {name === event.champion ? <BlackJacketEmblem size={26} /> : null}
                       </span>
                       <span className="shrink-0 font-serif text-lg text-muted">
-                        {m ? currentHandicap(m) : "—"}
+                        {(m && handicapAt(m, event.slug)) ?? "—"}
                       </span>
                     </li>
                   );
@@ -216,7 +216,7 @@ export default async function EventPage({ params }: Params) {
               <p className="px-6 py-8 text-muted">The field for this event will be added soon.</p>
             )}
             <p className="border-t border-line px-6 py-3 text-xs text-muted">
-              Current handicaps shown. Scores to be added.
+              Official handicaps from the event program. Scores to be added.
             </p>
           </aside>
         </div>
