@@ -228,8 +228,8 @@ export const members: Member[] = [
     photo: kellyHackett,
     // Self-reported in the Fiolic Invitational program.
     handicap: [stevesWedding(4)],
-    bio: "The bride’s father and the most seasoned golfer in the Association, apparently a member at every course in Iowa. Made his Tour debut at Steve’s Wedding Major, where the occasional fifteen-foot putt was known to become a gimme.",
-    signatures: ["Member everywhere", "Generous gimmes", "Blue-jean dexterity"],
+    bio: "The original Hawkeye swammer: he swam for Iowa a generation before the rest of the membership, and married a Hawkeye swimmer too. The bride’s father, now a John Deere man, and apparently a member at every course in Iowa. Made his Tour debut at Steve’s Wedding Major.",
+    signatures: ["Original Hawkeye", "John Deere man", "Generous gimmes"],
   },
   {
     slug: "sam-dumford",
@@ -238,20 +238,27 @@ export const members: Member[] = [
     status: "Rookie · Class of 2026",
     debut: "steves-wedding-major-2026",
     photo: samDumford,
-    // Self-reported in the Fiolic Invitational program.
-    handicap: [stevesWedding(12)],
-    bio: "A professional firefighter with a joke always at the ready and quick feet to match. Made his Tour debut at Steve’s Wedding Major.",
-    signatures: ["Firefighter", "Quick wit", "Red truck"],
+    hometown: "Downers Grove, Illinois",
+    handicap: [],
+    bio: "A Hawkeye sprint freestyler turned professional firefighter, with a joke always at the ready and quick feet to match. Made his Tour debut at Steve’s Wedding Major.",
+    signatures: ["Firefighter", "Quick wit", "Sprint speed"],
+    hawkeye: {
+      lastSeason: "2019–20",
+      events: "Freestyle & butterfly",
+      study: "Environmental engineering",
+      highlights: ["Academic All-Big Ten (2019, 2020)", "Big Ten Distinguished Scholar", "Big Ten Championships 2018"],
+    },
   },
   {
     slug: "rob-credit",
     name: "Rob Credit",
-    nickname: "Honorary Member",
+    // Capitalised the Columbus way.
+    nickname: "THE Honorary Member",
     status: "Honorary Member",
     photo: robCredit,
     handicap: [],
-    bio: "An honorary member of the Hawkeye Swammer Golf Association.",
-    signatures: ["Honorary member"],
+    bio: "Weston’s father and THE honorary member of the Association, styled the way they do it in Columbus. A lifelong Ohio State fan and a loyal Coors Light man, he swam at Denison, where he and his wife were both on the team: the original swim-team couple, a generation before the Hawkeyes.",
+    signatures: ["Ohio State faithful", "Coors Light", "Denison swimmer"],
   },
 ];
 
