@@ -1,148 +1,190 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import type { EventImage } from "@/lib/events";
 
-function Arrow({ dir, onClick, label, disabled }: { dir: "prev" | "next"; onClick: () => void; label: string; disabled?: boolean }) {
+function Arrow({ dir, onClick, label }: { dir: "prev" | "next"; onClick: () => void; label: string }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      disabled={disabled}
       aria-label={label}
-      className="grid h-11 w-11 place-items-center rounded-full border border-gold/60 text-lg text-gold-deep transition-colors duration-300 hover:bg-gold hover:text-ink disabled:pointer-events-none disabled:opacity-30"
+      className="grid h-11 w-11 place-items-center rounded-full border border-gold/60 text-lg text-gold-deep transition-colors duration-300 hover:bg-gold hover:text-ink"
     >
       {dir === "prev" ? "←" : "→"}
     </button>
   );
 }
 
+/** Where a slide sits relative to the one in front: 0 = centre, ±1 = either side, … */
+function slideStyle(offset: number, img: EventImage): CSSProperties {
+  const abs = Math.abs(offset);
+  const side = Math.sign(offset);
+  const hidden = abs > 2;
+  return {
+    aspectRatio: `${img.image.width} / ${img.image.height}`,
+    transform: [
+      "translate(-50%, -50%)",
+      `translateX(calc(var(--step) * ${offset}))`,
+      `translateZ(${-abs * 160}px)`,
+      // Side photos turn their face toward the centre, like pages of an open book.
+      `rotateY(${-side * 42}deg)`,
+      `scale(${abs === 0 ? 1 : 0.84})`,
+    ].join(" "),
+    zIndex: 10 - abs,
+    opacity: hidden ? 0 : abs === 2 ? 0.55 : 1,
+    pointerEvents: hidden ? "none" : undefined,
+  };
+}
+
 /**
- * Horizontal, swipeable strip of event photos. Arrows step one photo at a time;
- * tapping a photo opens it full size in a dialog, where ← / → keep browsing.
+ * Cover-flow strip of event photos. The current photo sits large in the centre; its
+ * neighbours stand angled and set back on either side and rotate in as you browse
+ * (arrows, swipe, ← / →, or tap a side photo). Tap the centre photo to see it full size.
  */
 export function PhotoCarousel({ images }: { images: EventImage[] }) {
-  const trackRef = useRef<HTMLUListElement>(null);
+  const n = images.length;
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const swipeRef = useRef<{ x: number; moved: boolean } | null>(null);
   const [current, setCurrent] = useState(0);
-  const [viewing, setViewing] = useState<number | null>(null);
+  const [viewing, setViewing] = useState(false);
 
-  // Which photo sits closest to the left edge of the strip.
-  const onScroll = () => {
-    const track = trackRef.current;
-    if (!track) return;
-    const items = Array.from(track.children) as HTMLElement[];
-    let best = 0;
-    let bestDist = Infinity;
-    items.forEach((el, i) => {
-      const dist = Math.abs(el.offsetLeft - track.offsetLeft - track.scrollLeft);
-      if (dist < bestDist) {
-        bestDist = dist;
-        best = i;
-      }
-    });
-    // At the far right the last photos can't reach the left edge; count that as the end.
-    if (track.scrollLeft + track.clientWidth >= track.scrollWidth - 4) best = items.length - 1;
-    setCurrent(best);
-  };
+  const go = useCallback((i: number) => setCurrent(((i % n) + n) % n), [n]);
 
-  const scrollTo = (i: number) => {
-    const track = trackRef.current;
-    const el = track?.children[i] as HTMLElement | undefined;
-    if (!track || !el) return;
-    track.scrollTo({ left: el.offsetLeft - track.offsetLeft, behavior: "smooth" });
-  };
-
-  const open = (i: number) => {
-    setViewing(i);
+  const open = () => {
+    setViewing(true);
     dialogRef.current?.showModal();
   };
 
-  const step = useCallback(
-    (delta: number) => setViewing((v) => (v === null ? v : (v + delta + images.length) % images.length)),
-    [images.length],
-  );
-
+  // Arrow keys browse the full-size viewer while it is open.
   useEffect(() => {
-    if (viewing === null) return;
+    if (!viewing) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "ArrowRight") step(1);
-      if (e.key === "ArrowLeft") step(-1);
+      if (e.key === "ArrowRight") go(current + 1);
+      if (e.key === "ArrowLeft") go(current - 1);
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [viewing, step]);
+  }, [viewing, current, go]);
 
-  const shown = viewing === null ? null : images[viewing];
+  const shown = images[current];
 
   return (
     <div>
-      <div className="mb-6 flex items-end justify-between gap-4">
+      <div className="mb-4 flex items-end justify-between gap-4">
         <div>
           <p className="eyebrow">Photos</p>
           <p className="mt-2 font-serif text-3xl text-fg md:text-4xl">From the weekend</p>
         </div>
-        {images.length > 1 ? (
+        {n > 1 ? (
           <div className="flex items-center gap-3">
-            <span className="hidden text-sm tabular-nums text-muted sm:inline">
-              {current + 1} / {images.length}
-            </span>
-            <Arrow dir="prev" label="Previous photo" onClick={() => scrollTo(current - 1)} disabled={current === 0} />
-            <Arrow
-              dir="next"
-              label="Next photo"
-              onClick={() => scrollTo(current + 1)}
-              disabled={current === images.length - 1}
-            />
+            <Arrow dir="prev" label="Previous photo" onClick={() => go(current - 1)} />
+            <Arrow dir="next" label="Next photo" onClick={() => go(current + 1)} />
           </div>
         ) : null}
       </div>
 
-      <ul
-        ref={trackRef}
-        onScroll={onScroll}
-        className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      <div
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="Event photos"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowRight") go(current + 1);
+          if (e.key === "ArrowLeft") go(current - 1);
+        }}
+        onPointerDown={(e) => {
+          swipeRef.current = { x: e.clientX, moved: false };
+        }}
+        onPointerMove={(e) => {
+          const s = swipeRef.current;
+          if (s && Math.abs(e.clientX - s.x) > 10) s.moved = true;
+        }}
+        onPointerUp={(e) => {
+          const s = swipeRef.current;
+          if (s && Math.abs(e.clientX - s.x) > 40) go(current + (e.clientX < s.x ? 1 : -1));
+        }}
+        className="relative h-80 touch-pan-y select-none overflow-hidden [--step:42vw] [perspective:1400px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold sm:h-96 sm:[--step:15rem] md:h-[30rem] md:[--step:19rem]"
       >
-        {images.map((img, i) => (
-          <li
-            key={img.image.src}
-            className="h-64 shrink-0 snap-start sm:h-80 md:h-96"
-            style={{ aspectRatio: `${img.image.width} / ${img.image.height}` }}
-          >
-            <button
-              type="button"
-              onClick={() => open(i)}
-              aria-haspopup="dialog"
-              className="group relative block h-full w-full overflow-hidden border border-line bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
-            >
-              <Image
-                src={img.image}
-                alt={img.alt}
-                placeholder="blur"
-                sizes="(min-width: 768px) 40vw, 80vw"
-                className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+        <ul className="absolute inset-0 [transform-style:preserve-3d]">
+          {images.map((img, i) => {
+            const offset = i - current;
+            const isCurrent = offset === 0;
+            return (
+              <li
+                key={img.image.src}
+                aria-hidden={!isCurrent}
+                className="absolute left-1/2 top-1/2 h-[78%] max-w-[86%] transition-[transform,opacity] duration-700 ease-[cubic-bezier(0.2,0.7,0.2,1)] motion-reduce:transition-none"
+                style={slideStyle(offset, img)}
+              >
+                <button
+                  type="button"
+                  tabIndex={isCurrent ? 0 : -1}
+                  onClick={() => {
+                    if (swipeRef.current?.moved) return;
+                    if (isCurrent) open();
+                    else go(i);
+                  }}
+                  aria-label={isCurrent ? `View full size: ${img.alt}` : `Show photo: ${img.alt}`}
+                  className="relative block h-full w-full overflow-hidden border border-line bg-surface-2 shadow-[0_40px_70px_-30px_rgba(0,0,0,0.55)]"
+                >
+                  <Image
+                    src={img.image}
+                    alt={img.alt}
+                    placeholder="blur"
+                    draggable={false}
+                    sizes="(min-width: 768px) 640px, 86vw"
+                    className="h-full w-full object-cover"
+                  />
+                  {/* side photos sit in shadow so the centre one reads first */}
+                  <span
+                    className="pointer-events-none absolute inset-0 bg-ink transition-opacity duration-700"
+                    style={{ opacity: isCurrent ? 0 : 0.38 }}
+                    aria-hidden
+                  />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+
+      <div className="mt-5 flex flex-col items-center gap-3">
+        <p className="text-center text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-fg-soft" aria-live="polite">
+          {shown.caption ?? shown.alt}
+          {n > 1 ? (
+            <span className="ml-3 tabular-nums text-muted">
+              {current + 1} / {n}
+            </span>
+          ) : null}
+        </p>
+        {n > 1 ? (
+          <div className="flex gap-2">
+            {images.map((img, i) => (
+              <button
+                key={img.image.src}
+                type="button"
+                onClick={() => go(i)}
+                aria-label={`Photo ${i + 1}`}
+                aria-current={i === current ? "true" : undefined}
+                className={`h-1.5 rounded-full transition-all duration-500 ${i === current ? "w-8 bg-gold" : "w-1.5 bg-line hover:bg-gold/60"}`}
               />
-              {img.caption ? (
-                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/75 to-transparent px-4 pb-3 pt-10 text-left text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-white">
-                  {img.caption}
-                </span>
-              ) : null}
-            </button>
-          </li>
-        ))}
-      </ul>
+            ))}
+          </div>
+        ) : null}
+      </div>
 
       <dialog
         ref={dialogRef}
-        onClose={() => setViewing(null)}
+        onClose={() => setViewing(false)}
         onClick={(e) => {
           if (e.target === dialogRef.current) dialogRef.current?.close();
         }}
-        aria-label={shown?.alt ?? "Photo"}
+        aria-label={shown.alt}
         className="m-auto max-h-[94vh] max-w-[94vw] bg-transparent p-0 backdrop:bg-ink/90"
       >
-        {shown ? (
+        {viewing ? (
           <figure className="flex flex-col items-center">
             <Image
               src={shown.image}
@@ -155,14 +197,14 @@ export function PhotoCarousel({ images }: { images: EventImage[] }) {
               <span className="text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-white/80">
                 {shown.caption ?? shown.alt}
                 <span className="ml-3 tabular-nums text-white/50">
-                  {viewing! + 1} / {images.length}
+                  {current + 1} / {n}
                 </span>
               </span>
               <span className="flex items-center gap-2">
-                {images.length > 1 ? (
+                {n > 1 ? (
                   <>
-                    <Arrow dir="prev" label="Previous photo" onClick={() => step(-1)} />
-                    <Arrow dir="next" label="Next photo" onClick={() => step(1)} />
+                    <Arrow dir="prev" label="Previous photo" onClick={() => go(current - 1)} />
+                    <Arrow dir="next" label="Next photo" onClick={() => go(current + 1)} />
                   </>
                 ) : null}
                 <button

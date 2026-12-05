@@ -91,17 +91,22 @@ export function HandicapChart({ points, name }: { points: HandicapPoint[]; name:
           ))}
 
           {/* x-axis labels */}
-          {points.map((p, i) => (
-            <text
-              key={p.label}
-              x={x(i)}
-              y={H - 10}
-              textAnchor={flat ? "end" : i === 0 ? "start" : i === points.length - 1 ? "end" : "middle"}
-              className="fill-muted text-[11px]"
-            >
-              {p.label}
-            </text>
-          ))}
+          {points.map((p, i) => {
+            // Middle labels only when there's room; the tooltip and list below carry them otherwise.
+            const middle = i > 0 && i < points.length - 1;
+            if (middle && plotW / (points.length - 1) < 120) return null;
+            return (
+              <text
+                key={p.label}
+                x={x(i)}
+                y={H - 10}
+                textAnchor={flat ? "end" : i === 0 ? "start" : i === points.length - 1 ? "end" : "middle"}
+                className="fill-muted text-[11px]"
+              >
+                {p.label}
+              </text>
+            );
+          })}
 
           {/* crosshair */}
           {active !== null ? (
