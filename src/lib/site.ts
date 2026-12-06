@@ -22,7 +22,7 @@ export const site = {
 } as const;
 
 export const commissioner = {
-  name: "Angus “Slice” Mulligan",
+  name: "Mr. Angus “Slice” Mulligan",
   title: "Commissioner, HSGA Tour",
   bio: "A gentleman of the old school, Mr. Mulligan presides over the Tour with a firm handshake, an immaculate three-piece suit and an unshakable belief that the first tee shot doesn’t count. He rules on every disputed drop, sanctions every Major, and has never once been seen holding a club.",
   quote: "Gentlemen, the first one was a practice swing.",
