@@ -18,7 +18,7 @@ export default async function AccountPage() {
       <PageHero eyebrow="Members Only" title={member ? `Welcome, ${member.name.split(" ")[0]}` : "My Account"}>
         <p>
           Logged in as <strong className="text-fg">{user.username}</strong>
-          {user.is_admin ? " · Admin" : ""}. Bag editing is on the way.
+          {user.is_admin ? " · Admin" : ""}
         </p>
       </PageHero>
 
@@ -50,6 +50,19 @@ export default async function AccountPage() {
             <span>
               <span className="block font-serif text-3xl text-fg">My handicap</span>
               <span className="mt-1 block text-sm text-muted">Add your latest index; it updates your chart.</span>
+            </span>
+            <span aria-hidden className="text-2xl text-gold-deep">→</span>
+          </Link>
+        ) : null}
+
+        {member ? (
+          <Link
+            href="/account/bag"
+            className="flex items-center justify-between rounded-2xl border border-gold/50 bg-surface p-6 transition-colors hover:border-gold md:p-8"
+          >
+            <span>
+              <span className="block font-serif text-3xl text-fg">My bag</span>
+              <span className="mt-1 block text-sm text-muted">Your fourteen clubs, saved with the date.</span>
             </span>
             <span aria-hidden className="text-2xl text-gold-deep">→</span>
           </Link>

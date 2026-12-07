@@ -1,4 +1,5 @@
 import type { StaticImageData } from "next/image";
+import type { Club } from "./clubs";
 import forrestWhite from "@/assets/members/forrest-white.jpg";
 import isaakWebb from "@/assets/members/isaak-webb.jpg";
 import jackSmith from "@/assets/members/jack-smith.jpg";
@@ -46,6 +47,8 @@ export type Member = {
   bio: string;
   signatures: string[];
   hawkeye?: HawkeyeCareer;
+  /** Current bag, entered by the member (from the database, not set here). */
+  bag?: { savedOn: string; clubs: Club[] };
 };
 
 /** Handicaps from the April 2026 field list unless a history is given. */

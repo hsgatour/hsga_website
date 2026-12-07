@@ -7,6 +7,7 @@ import type { HsgaEvent } from "@/lib/events";
 import { currentHandicap, type Member } from "@/lib/members";
 import { BlackJacketEmblem } from "./BlackJacketEmblem";
 import { HandicapChart } from "./HandicapChart";
+import { BagList } from "./BagList";
 
 /** Championship wins keyed by member name; built on the server and passed in. */
 export type WinsByName = Record<string, Pick<HsgaEvent, "slug" | "name" | "year">[]>;
@@ -153,6 +154,15 @@ function MemberProfile({ member, wins }: { member: Member; wins: WinsByName[stri
             <p className="text-sm text-muted">No handicap recorded yet.</p>
           )}
         </div>
+
+        {member.bag ? (
+          <div className="mt-8 border-t border-line pt-6">
+            <p className="eyebrow">In the bag · {member.bag.clubs.length} clubs</p>
+            <div className="mt-3">
+              <BagList clubs={member.bag.clubs} />
+            </div>
+          </div>
+        ) : null}
 
         {member.hawkeye ? (
           <div className="mt-8 border-t border-line pt-6">

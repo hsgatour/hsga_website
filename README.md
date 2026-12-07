@@ -66,5 +66,9 @@ Members log in at `/login` with a username and password; there is no public sign
   `michal` with that password (only if no admin exists). Remove the variable afterwards.
 - **Admins** create logins and reset passwords at `/admin`; each gives a one-time temporary password
   that the member must change on first login. Members change their own password at `/account`.
+- **Member edits:** `/account/profile` (nickname, hometown, bio, signatures), `/account/handicap`
+  (dated index entries that extend the official program numbers) and `/account/bag` (up to 14 clubs, a dated
+  snapshot per day). They are stored in the database and layered over `src/lib/members.ts`; name, photo, status,
+  office, Hawkeye career and official handicaps stay in code. Admins can edit anyone's from `/admin`.
 - Passwords are bcrypt-hashed; sessions are random tokens in an httpOnly cookie (only a hash is stored);
   5 wrong passwords for a username locks it for 15 minutes.

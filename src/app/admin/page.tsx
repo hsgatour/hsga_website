@@ -78,7 +78,7 @@ export default async function AdminPage() {
 
         <Card title="Profiles">
           <p className="-mt-2 mb-4 text-sm text-muted">
-            Edit anyone’s profile or handicap, including members without a login.
+            Edit anyone’s profile, handicap or bag, including members without a login.
           </p>
           <ul className="grid gap-x-6 sm:grid-cols-2">
             {members.map((m) => (
@@ -91,6 +91,9 @@ export default async function AdminPage() {
                     </Link>
                     <Link href={`/account/handicap?member=${m.slug}`} className="eyebrow underline-offset-4 hover:underline">
                       Handicap
+                    </Link>
+                    <Link href={`/account/bag?member=${m.slug}`} className="eyebrow underline-offset-4 hover:underline">
+                      Bag
                     </Link>
                   </span>
                 </span>

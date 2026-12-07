@@ -1,5 +1,6 @@
 // Profile fields members edit themselves, layered over the defaults in members.ts.
 // Name, photo, status, office and Hawkeye career stay in code on purpose.
+import type { Bag, Club } from "./clubs";
 import { db } from "./db";
 import { members, type Member } from "./members";
 
@@ -62,10 +63,48 @@ function apply(member: Member, p: Profile | undefined): Member {
   };
 }
 
+const hasDb = () => !!(process.env.DATABASE_URL || process.env.STORAGE_URL);
+
+/** A member's bags, newest first. */
+export async function bagsFor(slug: string): Promise<Bag[]> {
+  if (!hasDb()) return [];
+  return (await db()`
+    SELECT id, saved_on::text AS saved_on, clubs FROM bags WHERE member_slug = ${slug} ORDER BY saved_on DESC, id DESC
+  `) as Bag[];
+}
+
+/** Each member's newest bag. */
+async function currentBags(): Promise<(Bag & { member_slug: string })[]> {
+  if (!hasDb()) return [];
+  return (await db()`
+    SELECT DISTINCT ON (member_slug) id, member_slug, saved_on::text AS saved_on, clubs
+    FROM bags ORDER BY member_slug, saved_on DESC, id DESC
+  `) as (Bag & { member_slug: string })[];
+}
+
+/** Saves a bag. A second save on the same day replaces that day's snapshot. */
+export async function saveBag(slug: string, clubs: Club[], userId: number, today: string) {
+  const sql = db();
+  const json = JSON.stringify(clubs);
+  const updated = await sql`
+    UPDATE bags SET clubs = ${json}::jsonb, created_by = ${userId}, created_at = now()
+    WHERE id = (SELECT id FROM bags WHERE member_slug = ${slug} AND saved_on = ${today} ORDER BY id DESC LIMIT 1)
+    RETURNING id
+  `;
+  if (updated.length === 0) {
+    await sql`INSERT INTO bags (member_slug, saved_on, clubs, created_by)
+              VALUES (${slug}, ${today}, ${json}::jsonb, ${userId})`;
+  }
+}
+
 /** All members with their edits applied. */
 export async function membersWithProfiles(): Promise<Member[]> {
-  const [profiles, entries] = await Promise.all([loadProfiles(), handicapEntries()]);
-  return members.map((m) => withEntries(apply(m, profiles.find((p) => p.member_slug === m.slug)), entries));
+  const [profiles, entries, bags] = await Promise.all([loadProfiles(), handicapEntries(), currentBags()]);
+  return members.map((m) => {
+    const merged = withEntries(apply(m, profiles.find((p) => p.member_slug === m.slug)), entries);
+    const bag = bags.find((b) => b.member_slug === m.slug);
+    return bag && bag.clubs.length > 0 ? { ...merged, bag: { savedOn: bag.saved_on, clubs: bag.clubs } } : merged;
+  });
 }
 
 export async function memberWithProfile(slug: string): Promise<Member | undefined> {
