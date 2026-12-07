@@ -78,18 +78,22 @@ export default async function AdminPage() {
 
         <Card title="Profiles">
           <p className="-mt-2 mb-4 text-sm text-muted">
-            Edit anyone’s profile, including members without a login.
+            Edit anyone’s profile or handicap, including members without a login.
           </p>
           <ul className="grid gap-x-6 sm:grid-cols-2">
             {members.map((m) => (
               <li key={m.slug} className="border-b border-line py-3">
-                <Link
-                  href={`/account/profile?member=${m.slug}`}
-                  className="flex justify-between text-fg underline-offset-4 hover:underline"
-                >
-                  {m.name}
-                  <span aria-hidden className="text-gold-deep">→</span>
-                </Link>
+                <span className="flex items-center justify-between gap-4">
+                  <span className="text-fg">{m.name}</span>
+                  <span className="flex gap-4">
+                    <Link href={`/account/profile?member=${m.slug}`} className="eyebrow underline-offset-4 hover:underline">
+                      Profile
+                    </Link>
+                    <Link href={`/account/handicap?member=${m.slug}`} className="eyebrow underline-offset-4 hover:underline">
+                      Handicap
+                    </Link>
+                  </span>
+                </span>
               </li>
             ))}
           </ul>

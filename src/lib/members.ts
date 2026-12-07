@@ -71,7 +71,7 @@ export const members: Member[] = [
       homecoming(14.8),
       bachelor(14),
       stevesWedding(12),
-      { label: "Today", value: 9.9 },
+      { label: "Dec ’26", value: 9.9 },
     ],
     bio: "Host of the inaugural Homecoming Major, procurer of the Black Jacket, and the 2026 Steve’s Wedding Major champion. A devoted Bryson disciple who keeps the field guessing: will we see the famous provisional?",
     signatures: ["Bryson disciple", "The provisional®", "Jacket procurement"],
