@@ -29,12 +29,24 @@ export const CLUB_TYPES = [
 
 export type ClubType = (typeof CLUB_TYPES)[number]["id"];
 
-export type Club = { type: ClubType; make: string; model: string; loft: string };
+/** Shaft, lie and grind are optional extras (grind only for wedges); older bags don't have them. */
+export type Club = {
+  type: ClubType;
+  make: string;
+  model: string;
+  loft: string;
+  shaft?: string;
+  lie?: string;
+  grind?: string;
+};
+
+const WEDGES = new Set<string>(["pw", "aw", "gw", "sw", "lw"]);
+export const isWedge = (type: string) => WEDGES.has(type);
 
 export type Bag = { id: number; saved_on: string; clubs: Club[] };
 
 export const MAX_CLUBS = 14;
-export const CLUB_LIMITS = { make: 30, model: 40, loft: 10 } as const;
+export const CLUB_LIMITS = { make: 30, model: 40, loft: 10, shaft: 40, lie: 12, grind: 20 } as const;
 
 export const clubLabel = (type: string) => CLUB_TYPES.find((c) => c.id === type)?.label ?? type;
 
@@ -55,13 +67,20 @@ export function parseClubs(input: unknown): { clubs: Club[] } | { error: string 
       make: clean(raw.make, CLUB_LIMITS.make),
       model: clean(raw.model, CLUB_LIMITS.model),
       loft: clean(raw.loft, CLUB_LIMITS.loft),
+      shaft: clean(raw.shaft, CLUB_LIMITS.shaft),
+      lie: clean(raw.lie, CLUB_LIMITS.lie),
+      grind: isWedge(type) ? clean(raw.grind, CLUB_LIMITS.grind) : "",
     });
   }
   return { clubs: sortClubs(clubs) };
 }
 
-/** "TaylorMade Qi35 · 10.5°" style line for a club; empty when nothing was entered. */
-export function clubDetails(c: Club) {
-  const loft = c.loft && /^\d+(\.\d+)?$/.test(c.loft) ? `${c.loft}°` : c.loft;
-  return [[c.make, c.model].filter(Boolean).join(" "), loft].filter(Boolean).join(" · ");
+/** Adds a degree sign to bare numbers: "10.5" -> "10.5°", "1 up" stays as typed. */
+export const degrees = (v: string | undefined) => (v && /^[+-]?\d+(\.\d+)?$/.test(v) ? `${v}°` : (v ?? ""));
+
+/** The club type that follows `after` in the list and isn't in the bag yet (wrapping to the top). */
+export function nextClubType(used: Set<string>, after?: string): ClubType {
+  const start = after ? CLUB_TYPES.findIndex((c) => c.id === after) + 1 : 0;
+  const ordered = [...CLUB_TYPES.slice(start), ...CLUB_TYPES.slice(0, start)];
+  return (ordered.find((c) => !used.has(c.id)) ?? CLUB_TYPES[0]).id;
 }

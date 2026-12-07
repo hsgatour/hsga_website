@@ -80,16 +80,20 @@ function MemberCard({
 
 function MemberProfile({ member, wins }: { member: Member; wins: WinsByName[string] }) {
   return (
-    <div className="grid md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:items-start">
-      {/* Shown at the photo's own 7:10 ratio so nothing is cropped */}
-      <div className="bg-surface-2 px-16 pb-8 pt-14 md:sticky md:top-0 md:p-0">
-        <Image
-          src={member.photo}
-          alt={member.name}
-          placeholder="blur"
-          sizes="(min-width: 768px) 40vw, 70vw"
-          className="mx-auto h-auto w-full max-w-xs shadow-lg md:max-w-none md:shadow-none"
-        />
+    <div>
+    {/* Top: framed roster photo beside the introduction */}
+    <div className="grid md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <div className="bg-surface-2 px-14 pb-8 pt-14 md:p-8 lg:p-10">
+        {/* Shown at the photo's own 7:10 ratio so nothing is cropped; a thin gold mat frames it */}
+        <div className="mx-auto max-w-xs bg-surface p-2 shadow-[0_24px_50px_-28px_rgba(13,13,12,0.6)] ring-1 ring-gold/50 md:max-w-none">
+          <Image
+            src={member.photo}
+            alt={member.name}
+            placeholder="blur"
+            sizes="(min-width: 768px) 36vw, 70vw"
+            className="h-auto w-full"
+          />
+        </div>
       </div>
 
       <div className="p-6 sm:p-8 md:p-10">
@@ -147,7 +151,12 @@ function MemberProfile({ member, wins }: { member: Member; wins: WinsByName[stri
           ))}
         </ul>
 
-        <div className="mt-8 border-t border-line pt-6">
+      </div>
+    </div>
+
+    {/* Below: handicap history, bag and Hawkeye career across the full width */}
+    <div className="space-y-8 border-t border-line p-6 sm:p-8 md:px-10 md:py-10">
+        <div>
           {member.handicap.length > 0 ? (
             <HandicapChart points={member.handicap} name={member.name} />
           ) : (
@@ -156,7 +165,7 @@ function MemberProfile({ member, wins }: { member: Member; wins: WinsByName[stri
         </div>
 
         {member.bag ? (
-          <div className="mt-8 border-t border-line pt-6">
+          <div className="border-t border-line pt-8">
             <p className="eyebrow">In the bag · {member.bag.clubs.length} clubs</p>
             <div className="mt-3">
               <BagList clubs={member.bag.clubs} />
@@ -165,7 +174,7 @@ function MemberProfile({ member, wins }: { member: Member; wins: WinsByName[stri
         ) : null}
 
         {member.hawkeye ? (
-          <div className="mt-8 border-t border-line pt-6">
+          <div className="border-t border-line pt-8">
             <p className="eyebrow">Hawkeye Swimming & Diving</p>
             <p className="mt-2 text-fg-soft">
               {member.hawkeye.events} · {member.hawkeye.study} · through {member.hawkeye.lastSeason}
@@ -173,7 +182,7 @@ function MemberProfile({ member, wins }: { member: Member; wins: WinsByName[stri
             <p className="mt-1 text-sm text-muted">{member.hawkeye.highlights.join(" · ")}</p>
           </div>
         ) : null}
-      </div>
+    </div>
     </div>
   );
 }
