@@ -76,6 +76,25 @@ export default async function AdminPage() {
           </ul>
         </Card>
 
+        <Card title="Profiles">
+          <p className="-mt-2 mb-4 text-sm text-muted">
+            Edit anyone’s profile, including members without a login.
+          </p>
+          <ul className="grid gap-x-6 sm:grid-cols-2">
+            {members.map((m) => (
+              <li key={m.slug} className="border-b border-line py-3">
+                <Link
+                  href={`/account/profile?member=${m.slug}`}
+                  className="flex justify-between text-fg underline-offset-4 hover:underline"
+                >
+                  {m.name}
+                  <span aria-hidden className="text-gold-deep">→</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Card>
+
         <Card title="New login">
           <CreateUserForm members={unlinked} />
         </Card>
