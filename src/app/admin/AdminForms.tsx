@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { Field, SubmitButton } from "@/components/forms/Form";
+import { SubmitButton } from "@/components/forms/Form";
 import { createUserAction, deleteUserAction, resetPasswordAction, type IssuedState } from "./actions";
 
 /** Shows a freshly issued temporary password once, ready to send to the member. */
@@ -26,15 +26,17 @@ export function CreateUserForm({ members }: { members: { slug: string; name: str
   const [state, action, pending] = useActionState(createUserAction, undefined);
   return (
     <form action={action} className="space-y-6">
-      <Field label="Username" name="username" autoCapitalize="none" spellCheck={false} placeholder="e.g. steve" required />
       <label className="block">
         <span className="eyebrow">Member</span>
         <select
           name="member"
           defaultValue=""
+          required
           className="mt-2 block w-full rounded-lg border border-line bg-surface px-4 py-3 text-base text-fg outline-none focus:border-gold"
         >
-          <option value="">Not linked to a member</option>
+          <option value="" disabled>
+            Pick a member
+          </option>
           {members.map((m) => (
             <option key={m.slug} value={m.slug}>
               {m.name}
@@ -71,7 +73,7 @@ export function DeleteUserButton({ id, username }: { id: number; username: strin
     <form
       action={deleteUserAction}
       onSubmit={(e) => {
-        if (!confirm(`Delete the login “${username}”? Their profile data goes with it.`)) e.preventDefault();
+        if (!confirm(`Delete the login for ${username}? Their profile, handicaps and bags stay; they just can’t log in.`)) e.preventDefault();
       }}
     >
       <input type="hidden" name="id" value={id} />
