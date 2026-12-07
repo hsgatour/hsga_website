@@ -35,7 +35,8 @@ for (const file of readdirSync("db/migrations").filter((f) => f.endsWith(".sql")
 
 // Admin recovery. ADMIN_BOOTSTRAP_PASSWORD (set in Vercel) creates the admin account on the
 // first build, and whenever its value is changed the next build resets that account to it
-// (a temporary password: it must be changed on first login). Leaving it unchanged does nothing.
+// The admin chose this value, so it is not a temporary password and no change is asked for.
+// Leaving it unchanged does nothing.
 const bootstrap = process.env.ADMIN_BOOTSTRAP_PASSWORD;
 if (bootstrap) {
   await sql`CREATE TABLE IF NOT EXISTS app_settings (key text PRIMARY KEY, value text NOT NULL)`;
@@ -47,14 +48,18 @@ if (bootstrap) {
     const hash = await bcrypt.hash(bootstrap, 12);
     const [user] = await sql`
       INSERT INTO users (username, member_slug, password_hash, is_admin, must_change_password)
-      VALUES (${username}, ${memberSlug}, ${hash}, true, true)
+      VALUES (${username}, ${memberSlug}, ${hash}, true, false)
       ON CONFLICT (username) DO UPDATE
-        SET password_hash = EXCLUDED.password_hash, is_admin = true, must_change_password = true
+        SET password_hash = EXCLUDED.password_hash, is_admin = true, must_change_password = false
       RETURNING id`;
     await sql`DELETE FROM sessions WHERE user_id = ${user.id}`;
     await sql`DELETE FROM login_failures WHERE username = ${username}`;
     await sql`INSERT INTO app_settings (key, value) VALUES ('admin_bootstrap', ${fingerprint})
               ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`;
     console.log(`migrate: admin "${username}" set from ADMIN_BOOTSTRAP_PASSWORD`);
+  } else {
+    // Databases set up before this rule still flag the admin's password as temporary.
+    await sql`UPDATE users SET must_change_password = false
+              WHERE username = ${(process.env.ADMIN_BOOTSTRAP_USERNAME ?? "michal").toLowerCase()}`;
   }
 }
