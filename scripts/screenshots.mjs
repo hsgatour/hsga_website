@@ -20,6 +20,7 @@ const pages = [
   "/tour/events/bachelor-major-2026",
   "/tour/events/not-a-golf-trip-2026",
   "/tour/events/steves-wedding-major-2026",
+  "/login",
 ];
 
 const viewports = {

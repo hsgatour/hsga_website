@@ -53,3 +53,18 @@ section is the one black room, for the Tour mark.
 pnpm install
 pnpm dev
 ```
+
+## Member logins
+
+Members log in at `/login` with a username and password; there is no public sign-up.
+
+- **Database:** Neon Postgres, connected through the Vercel project (`DATABASE_URL`).
+  Preview deployments get their own Neon branch, so testing never touches real accounts.
+- **Schema:** `db/migrations/*.sql`, applied in order by `scripts/migrate.mjs` as part of `pnpm build`.
+  Add a new numbered file for each change; never edit one that has shipped.
+- **First admin:** set `ADMIN_BOOTSTRAP_PASSWORD` in Vercel. The next build creates the admin
+  `michal` with that password (only if no admin exists). Remove the variable afterwards.
+- **Admins** create logins and reset passwords at `/admin`; each gives a one-time temporary password
+  that the member must change on first login. Members change their own password at `/account`.
+- Passwords are bcrypt-hashed; sessions are random tokens in an httpOnly cookie (only a hash is stored);
+  5 wrong passwords for a username locks it for 15 minutes.

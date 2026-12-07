@@ -14,7 +14,7 @@ export function SiteFooter() {
           <p className="mt-2 text-sm text-gold">Est. {site.founded} · Iowa City</p>
         </div>
         <nav aria-label="Footer">
-          <ul className="flex gap-6 text-[0.72rem] font-semibold uppercase tracking-[0.22em]">
+          <ul className="flex flex-wrap gap-x-6 gap-y-3 text-[0.72rem] font-semibold uppercase tracking-[0.22em]">
             {[...site.nav, site.tour].map((item) => (
               <li key={item.href}>
                 <Link href={item.href} className="transition-colors hover:text-gold-bright">
@@ -22,6 +22,11 @@ export function SiteFooter() {
                 </Link>
               </li>
             ))}
+            <li>
+              <Link href="/account" className="transition-colors hover:text-gold-bright">
+                Member Login
+              </Link>
+            </li>
           </ul>
         </nav>
       </div>
