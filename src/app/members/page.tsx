@@ -3,14 +3,22 @@ import { BlackJacketEmblem } from "@/components/BlackJacketEmblem";
 import { MemberGrid, type WinsByName } from "@/components/MemberGrid";
 import { PageHero } from "@/components/PageHero";
 import { championships, events } from "@/lib/events";
-import { members } from "@/lib/members";
+import { members as defaultMembers } from "@/lib/members";
+import { membersWithProfiles } from "@/lib/profiles";
 
 export const metadata: Metadata = {
   title: "Members",
   description: "The members of the Hawkeye Swammer Golf Association.",
 };
 
-export default function MembersPage() {
+// Built once and rebuilt whenever a member saves their profile (see revalidatePath in the profile action).
+export const dynamic = "force-static";
+
+export default async function MembersPage() {
+  const members = await membersWithProfiles().catch((err) => {
+    console.error("members: could not load profile edits", err);
+    return defaultMembers;
+  });
   const wins: WinsByName = {};
   for (const e of championships) {
     if (!e.champion) continue;

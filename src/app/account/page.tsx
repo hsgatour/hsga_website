@@ -18,7 +18,7 @@ export default async function AccountPage() {
       <PageHero eyebrow="Members Only" title={member ? `Welcome, ${member.name.split(" ")[0]}` : "My Account"}>
         <p>
           Logged in as <strong className="text-fg">{user.username}</strong>
-          {user.is_admin ? " · Admin" : ""}. Profile, handicap and bag editing are on the way.
+          {user.is_admin ? " · Admin" : ""}. Handicap and bag editing are on the way.
         </p>
       </PageHero>
 
@@ -27,6 +27,19 @@ export default async function AccountPage() {
           <p role="status" className="rounded-lg border border-gold/50 bg-gold/10 px-4 py-3 text-sm text-fg">
             You’re using a temporary password. Pick your own below; the current password is the temporary one.
           </p>
+        ) : null}
+
+        {member ? (
+          <Link
+            href="/account/profile"
+            className="flex items-center justify-between rounded-2xl border border-gold/50 bg-surface p-6 transition-colors hover:border-gold md:p-8"
+          >
+            <span>
+              <span className="block font-serif text-3xl text-fg">My profile</span>
+              <span className="mt-1 block text-sm text-muted">Nickname, hometown, bio and signatures.</span>
+            </span>
+            <span aria-hidden className="text-2xl text-gold-deep">→</span>
+          </Link>
         ) : null}
 
         <Card title="Change password">
