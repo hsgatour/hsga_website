@@ -1,6 +1,7 @@
 // Runs before `next build`. Applies any new db/migrations/*.sql files in order,
 // then creates the first admin account if there is none yet.
 // Without a database URL (e.g. the GitHub CI build) it does nothing.
+import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { neon } from "@neondatabase/serverless";
 import bcrypt from "bcryptjs";
@@ -32,18 +33,28 @@ for (const file of readdirSync("db/migrations").filter((f) => f.endsWith(".sql")
   console.log(`migrate: applied ${file}`);
 }
 
-// First admin. Set ADMIN_BOOTSTRAP_PASSWORD in Vercel once; it is only used while
-// no admin exists, and the account must pick a new password on first login.
+// Admin recovery. ADMIN_BOOTSTRAP_PASSWORD (set in Vercel) creates the admin account on the
+// first build, and whenever its value is changed the next build resets that account to it
+// (a temporary password: it must be changed on first login). Leaving it unchanged does nothing.
 const bootstrap = process.env.ADMIN_BOOTSTRAP_PASSWORD;
-const [{ admins }] = await sql`SELECT count(*)::int AS admins FROM users WHERE is_admin`;
-if (admins === 0 && bootstrap) {
-  const username = (process.env.ADMIN_BOOTSTRAP_USERNAME ?? "michal").toLowerCase();
-  const memberSlug = process.env.ADMIN_BOOTSTRAP_MEMBER ?? "michal-brzus";
-  const hash = await bcrypt.hash(bootstrap, 12);
-  await sql`INSERT INTO users (username, member_slug, password_hash, is_admin, must_change_password)
-            VALUES (${username}, ${memberSlug}, ${hash}, true, true)
-            ON CONFLICT (username) DO UPDATE SET is_admin = true`;
-  console.log(`migrate: created admin account "${username}"`);
-} else if (admins === 0) {
-  console.log("migrate: no admin yet; set ADMIN_BOOTSTRAP_PASSWORD to create one");
+if (bootstrap) {
+  await sql`CREATE TABLE IF NOT EXISTS app_settings (key text PRIMARY KEY, value text NOT NULL)`;
+  const fingerprint = createHash("sha256").update(`hsga-admin:${bootstrap}`).digest("hex");
+  const [last] = await sql`SELECT value FROM app_settings WHERE key = 'admin_bootstrap'`;
+  if (last?.value !== fingerprint) {
+    const username = (process.env.ADMIN_BOOTSTRAP_USERNAME ?? "michal").toLowerCase();
+    const memberSlug = process.env.ADMIN_BOOTSTRAP_MEMBER ?? "michal-brzus";
+    const hash = await bcrypt.hash(bootstrap, 12);
+    const [user] = await sql`
+      INSERT INTO users (username, member_slug, password_hash, is_admin, must_change_password)
+      VALUES (${username}, ${memberSlug}, ${hash}, true, true)
+      ON CONFLICT (username) DO UPDATE
+        SET password_hash = EXCLUDED.password_hash, is_admin = true, must_change_password = true
+      RETURNING id`;
+    await sql`DELETE FROM sessions WHERE user_id = ${user.id}`;
+    await sql`DELETE FROM login_failures WHERE username = ${username}`;
+    await sql`INSERT INTO app_settings (key, value) VALUES ('admin_bootstrap', ${fingerprint})
+              ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`;
+    console.log(`migrate: admin "${username}" set from ADMIN_BOOTSTRAP_PASSWORD`);
+  }
 }
