@@ -62,8 +62,9 @@ Members log in at `/login` with a username and password; there is no public sign
   Preview deployments get their own Neon branch, so testing never touches real accounts.
 - **Schema:** `db/migrations/*.sql`, applied in order by `scripts/migrate.mjs` as part of `pnpm build`.
   Add a new numbered file for each change; never edit one that has shipped.
-- **First admin:** set `ADMIN_BOOTSTRAP_PASSWORD` in Vercel. The next build creates the admin
-  `michal` with that password (only if no admin exists). Remove the variable afterwards.
+- **First admin / recovery:** set `ADMIN_BOOTSTRAP_PASSWORD` in Vercel. The next build creates the admin
+  `michal` with it, and any later *change* to its value resets `michal` to the new value on the next build
+  (a temporary password, to be changed at first login). Keep it set; an unchanged value does nothing.
 - **Admins** create logins and reset passwords at `/admin`; each gives a one-time temporary password
   that the member must change on first login. Members change their own password at `/account`.
 - **Member edits:** `/account/profile` (nickname, hometown, bio, signatures), `/account/handicap`
