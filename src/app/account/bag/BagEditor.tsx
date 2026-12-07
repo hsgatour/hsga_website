@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { FormMessage, SubmitButton } from "@/components/forms/Form";
-import { CLUB_LIMITS, CLUB_TYPES, MAX_CLUBS, sortClubs, type Club, type ClubType } from "@/lib/clubs";
+import { CLUB_LIMITS, CLUB_TYPES, isWedge, MAX_CLUBS, nextClubType, sortClubs, type Club, type ClubType } from "@/lib/clubs";
 import { saveBagAction } from "./actions";
 
 type Row = Club & { key: number };
@@ -19,13 +19,24 @@ export function BagEditor({ slug, initial }: { slug: string; initial: Club[] }) 
     setRows((rs) => rs.map((r) => (r.key === key ? { ...r, ...patch } : r)));
   const remove = (key: number) => setRows((rs) => rs.filter((r) => r.key !== key));
   const add = () => {
-    // Suggest the first club type not in the bag yet.
-    const used = new Set(rows.map((r) => r.type));
-    const type = (CLUB_TYPES.find((c) => !used.has(c.id)) ?? CLUB_TYPES[0]).id;
-    setRows((rs) => [...rs, { key: Math.max(-1, ...rs.map((r) => r.key)) + 1, type, make: "", model: "", loft: "" }]);
+    // Suggest the next club after the last one added that isn't in the bag yet
+    // (driver, then 3 wood → 5 wood, skipping a mini driver you don't carry).
+    const type = nextClubType(new Set(rows.map((r) => r.type)), rows.at(-1)?.type);
+    setRows((rs) => [
+      ...rs,
+      { key: Math.max(-1, ...rs.map((r) => r.key)) + 1, type, make: "", model: "", loft: "", shaft: "", lie: "", grind: "" },
+    ]);
   };
 
-  const clubs: Club[] = rows.map(({ type, make, model, loft }) => ({ type, make, model, loft }));
+  const clubs: Club[] = rows.map((r) => ({
+    type: r.type,
+    make: r.make,
+    model: r.model,
+    loft: r.loft,
+    shaft: r.shaft,
+    lie: r.lie,
+    grind: r.grind,
+  }));
 
   return (
     <form action={action} className="space-y-6">
@@ -93,6 +104,34 @@ export function BagEditor({ slug, initial }: { slug: string; initial: Club[] }) 
                 className={input}
               />
             </div>
+            <div className={`mt-3 grid gap-3 ${isWedge(r.type) ? "grid-cols-[1fr_5.5rem_6.5rem]" : "grid-cols-[1fr_5.5rem]"}`}>
+              <input
+                aria-label={`Club ${i + 1} shaft`}
+                placeholder="Shaft (optional)"
+                value={r.shaft ?? ""}
+                maxLength={CLUB_LIMITS.shaft}
+                onChange={(e) => update(r.key, { shaft: e.target.value })}
+                className={input}
+              />
+              <input
+                aria-label={`Club ${i + 1} lie angle`}
+                placeholder="Lie"
+                value={r.lie ?? ""}
+                maxLength={CLUB_LIMITS.lie}
+                onChange={(e) => update(r.key, { lie: e.target.value })}
+                className={input}
+              />
+              {isWedge(r.type) ? (
+                <input
+                  aria-label={`Club ${i + 1} grind`}
+                  placeholder="Grind"
+                  value={r.grind ?? ""}
+                  maxLength={CLUB_LIMITS.grind}
+                  onChange={(e) => update(r.key, { grind: e.target.value })}
+                  className={input}
+                />
+              ) : null}
+            </div>
           </li>
         ))}
       </ul>
@@ -106,7 +145,7 @@ export function BagEditor({ slug, initial }: { slug: string; initial: Club[] }) 
         {rows.length >= MAX_CLUBS ? `${MAX_CLUBS} clubs: the bag is full` : "+ Add a club"}
       </button>
 
-      <p className="text-sm text-muted">Make, model and loft are optional. The bag is saved with today’s date.</p>
+      <p className="text-sm text-muted">Everything but the club type is optional; shaft, lie and grind only show on your profile if you fill them in. The bag is saved with today’s date.</p>
       <FormMessage state={state} />
       <SubmitButton pending={pending}>Save bag</SubmitButton>
     </form>
