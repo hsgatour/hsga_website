@@ -17,7 +17,12 @@ export default async function AccountPage() {
     <>
       <PageHero eyebrow="Members Only" title={member ? `Welcome, ${member.name.split(" ")[0]}` : "My Account"}>
         <p>
-          Logged in{user.is_admin ? " · Admin" : ""}
+          Logged in as <strong className="text-fg">{member?.name ?? user.username}</strong>
+          {user.is_admin ? (
+            <span className="ml-3 bg-gold-bright px-2.5 py-1 align-middle text-[0.6rem] font-bold uppercase tracking-[0.18em] text-ink">
+              Admin
+            </span>
+          ) : null}
         </p>
       </PageHero>
 
