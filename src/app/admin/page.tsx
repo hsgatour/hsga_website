@@ -36,7 +36,7 @@ export default async function AdminPage() {
     <>
       <PageHero eyebrow="Admin" title="Logins">
         <p>
-          Create a login for a member, or reset a forgotten password. Either way you get a temporary password to send
+          Create a login for a member (they log in by picking their name), or reset a forgotten password. Either way you get a temporary password to send
           them; they choose their own the first time they log in.
         </p>
       </PageHero>
@@ -48,11 +48,11 @@ export default async function AdminPage() {
               <li key={u.id} className="flex flex-col gap-3 py-5 sm:flex-row sm:items-start sm:justify-between">
                 <div>
                   <p className="font-serif text-2xl text-fg">
-                    {u.username}
+                    {nameOf(u.member_slug) ?? u.username}
                     {u.is_admin ? <span className="eyebrow ml-3 align-middle">Admin</span> : null}
                   </p>
                   <p className="mt-1 text-sm text-muted">
-                    {nameOf(u.member_slug) ?? "Not linked to a member"} · Last login {fmt(u.last_login_at)}
+                    Last login {fmt(u.last_login_at)}
                     {u.must_change_password ? " · Temporary password" : ""}
                   </p>
                 </div>
@@ -68,7 +68,7 @@ export default async function AdminPage() {
                         {u.is_admin ? "Remove admin" : "Make admin"}
                       </button>
                     </form>
-                    <DeleteUserButton id={u.id} username={u.username} />
+                    <DeleteUserButton id={u.id} username={nameOf(u.member_slug) ?? u.username} />
                   </div>
                 )}
               </li>

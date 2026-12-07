@@ -86,7 +86,7 @@ export async function logIn(rawUsername: string, password: string): Promise<Logi
   if (!row || !match) {
     await sql`INSERT INTO login_failures (username, ip) VALUES (${username}, ${ip})`;
     await sql`DELETE FROM login_failures WHERE at < now() - interval '1 day'`;
-    return { ok: false, error: "Wrong username or password." };
+    return { ok: false, error: "Wrong password." };
   }
 
   await sql`DELETE FROM login_failures WHERE username = ${username}`;
