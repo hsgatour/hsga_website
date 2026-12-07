@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { site } from "@/lib/site";
+import { ProfileButton } from "./ProfileButton";
 
 function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
@@ -52,6 +53,9 @@ export function Nav({ className = "" }: { className?: string }) {
         })}
         <li>
           <TourButton />
+        </li>
+        <li className="-ml-4 empty:hidden">
+          <ProfileButton />
         </li>
       </ul>
     </nav>

@@ -16,6 +16,9 @@ export type User = {
 };
 
 const COOKIE = "hsga_session";
+// Readable by the browser so the header can show "My Profile" without making every page dynamic.
+// It only says "someone logged in here"; the httpOnly session cookie is what grants access.
+export const LOGGED_IN_HINT = "hsga_in";
 const SESSION_DAYS = 60;
 const MAX_FAILS_PER_USER = 5;
 const MAX_FAILS_PER_IP = 20;
@@ -116,6 +119,13 @@ async function startSession(userId: number) {
     path: "/",
     expires,
   });
+  (await cookies()).set(LOGGED_IN_HINT, "1", {
+    httpOnly: false,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    expires,
+  });
 }
 
 export async function logOut() {
@@ -123,6 +133,7 @@ export async function logOut() {
   const token = jar.get(COOKIE)?.value;
   if (token) await db()`DELETE FROM sessions WHERE token_hash = ${sha256(token)}`;
   jar.delete(COOKIE);
+  jar.delete(LOGGED_IN_HINT);
 }
 
 /** The logged-in user, or null. Cached per request. */
