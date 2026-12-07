@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { site } from "@/lib/site";
+import { ProfileButton } from "./ProfileButton";
 import { ThemeToggle } from "./ThemeToggle";
 
 const items = [...site.nav, ...site.tourTabs.slice(1)];
@@ -53,6 +54,9 @@ export function MobileMenu() {
           id="mobile-menu"
           className="absolute right-0 top-12 w-52 border border-line bg-surface p-5 shadow-xl"
         >
+          <div className="mb-3 empty:hidden" onClick={() => setOpen(false)}>
+            <ProfileButton className="w-full justify-center" />
+          </div>
           <ul className="flex flex-col gap-1">
             {items.map((item) => {
               const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
