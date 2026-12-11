@@ -52,7 +52,9 @@ export function CourseMap({
     import("leaflet").then((lib) => {
       if (cancelled || !box.current || map.current) return;
       L.current = lib;
-      const m = lib.map(box.current, { zoomControl: true, scrollWheelZoom: false });
+      // Give the map a view straight away: Leaflet only draws layers once it has one.
+      const start = latest.current.center;
+      const m = lib.map(box.current, { zoomControl: true, scrollWheelZoom: false }).setView([start.lat, start.lon], 10);
       lib
         .tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
           maxZoom: 19,
@@ -70,8 +72,8 @@ export function CourseMap({
       layer.current = lib.layerGroup().addTo(m);
       map.current = m;
       // Draw whatever the first render asked for.
-      draw();
       frame();
+      draw();
     });
     return () => {
       cancelled = true;
@@ -86,6 +88,10 @@ export function CourseMap({
     const m = map.current;
     if (!lib || !m) return;
     const { center, radiusMiles } = latest.current;
+    quiet();
+    // Bounds from the centre point, not circle.getBounds(), which only works once the circle is drawn.
+    const bounds = lib.latLng(center.lat, center.lon).toBounds(radiusMiles * MILE * 2);
+    m.fitBounds(bounds, { padding: [12, 12], animate: false });
     circle.current?.remove();
     circle.current = lib
       .circle([center.lat, center.lon], {
@@ -97,8 +103,6 @@ export function CourseMap({
         interactive: false,
       })
       .addTo(m);
-    quiet();
-    m.fitBounds(circle.current.getBounds(), { padding: [12, 12], animate: false });
   }
 
   function draw() {
