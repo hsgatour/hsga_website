@@ -15,6 +15,7 @@ Stack: Next.js 16 (App Router), TypeScript, Tailwind CSS v4, pnpm. Deploys on Ve
 | `/tour/events` | Every Tour event, newest first |
 | `/tour/events/[slug]` | One page per event: champion photos, program, scorecards, photo carousel |
 | `/tour/champions` | Roll of Black Jack-et champions |
+| `/tour/courses` | Course finder (map search with a radius) and the members' vote on the next event's course |
 | `/tour/rules` | Standard Rules (Rules of Golf) and the Major Rules |
 
 Old `/events` links redirect to `/tour/events` (see `next.config.ts`).
@@ -54,6 +55,13 @@ pnpm install
 pnpm dev
 ```
 
+## Course finder
+
+`/tour/courses` searches [OpenStreetMap](https://www.openstreetmap.org) data, so it needs no API keys or
+accounts: places come from Nominatim and golf courses (`leisure=golf_course`) from the Overpass API, both
+called through `/api/places` and `/api/courses` and cached for a day. The map is Leaflet with OpenStreetMap
+tiles. Course details (holes, website, phone, public or private) are whatever the map has.
+
 ## Member logins
 
 Members log in at `/login` with a username and password; there is no public sign-up.
@@ -71,5 +79,8 @@ Members log in at `/login` with a username and password; there is no public sign
   (dated index entries that extend the official program numbers) and `/account/bag` (up to 14 clubs, a dated
   snapshot per day). They are stored in the database and layered over `src/lib/members.ts`; name, photo, status,
   office, Hawkeye career and official handicaps stay in code. Admins can edit anyone's from `/admin`.
+- **Course vote:** `/tour/courses`. Anyone can search the map; logged-in members nominate up to 3 courses
+  per vote and each get one vote, which they can move until voting closes. Admins close a vote and open the
+  next one on the same page. Votes live in `course_polls`, `course_nominations` and `course_votes`.
 - Passwords are bcrypt-hashed; sessions are random tokens in an httpOnly cookie (only a hash is stored);
   5 wrong passwords for a username locks it for 15 minutes.
