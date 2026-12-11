@@ -24,6 +24,9 @@ const pages = [
   "/login",
 ];
 
+/** Pages that call outside services from the browser as they open. */
+const slowOutside = new Set(["/tour/courses"]);
+
 const viewports = {
   phone: { ...devices["iPhone 13"] },
   small: { viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 },
@@ -66,7 +69,14 @@ for (const [vp, opts] of Object.entries(viewports)) {
   const page = await ctx.newPage();
 
   for (const path of pages) {
-    await page.goto(BASE + path, { waitUntil: "networkidle" });
+    if (slowOutside.has(path)) {
+      // Its map asks public OpenStreetMap servers for courses on load; waiting for them to go quiet
+      // can take longer than the 30 s page timeout, so wait for the page itself and then a moment.
+      await page.goto(BASE + path, { waitUntil: "load" });
+      await page.waitForTimeout(2000);
+    } else {
+      await page.goto(BASE + path, { waitUntil: "networkidle" });
+    }
     const name = path === "/" ? "home" : path.slice(1).replaceAll("/", "_");
     if (vp !== "small") await page.screenshot({ path: `${OUT}/${vp}-${name}.png`, fullPage: true });
     for (const problem of await page.evaluate(findOverflow)) note(vp, path, problem);
