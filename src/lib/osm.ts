@@ -1,6 +1,7 @@
 // Server-only calls to the free OpenStreetMap services behind the course finder.
-// Their usage policies ask for an identifying User-Agent, modest traffic and caching,
-// so every answer is cached for a day and coordinates are rounded to share cache entries.
+// Their usage policies ask for an identifying User-Agent, modest traffic and caching.
+// Place searches are cached for a day here; course lists are cached by the API route,
+// and only when they hold courses, so a busy answer from the map service is never kept.
 import { courseFromOsm, milesBetween, type Course, type Place } from "./courses";
 import { site } from "./site";
 
@@ -11,8 +12,15 @@ const HEADERS = {
 };
 const DAY = 60 * 60 * 24;
 
-// Tried in order; the first is the main public instance, the second a well-known mirror.
-const OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
+// Public Overpass servers, tried in order until one gives a real answer.
+const OVERPASS = [
+  "https://overpass-api.de/api/interpreter",
+  "https://overpass.private.coffee/api/interpreter",
+  "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+  "https://overpass.kumi.systems/api/interpreter",
+];
+
+type OverpassAnswer = { elements?: Parameters<typeof courseFromOsm>[0][]; remark?: string };
 
 /** Named golf courses within `miles` of a point, nearest first. */
 export async function coursesNear(lat: number, lon: number, miles: number): Promise<Course[]> {
@@ -22,13 +30,18 @@ export async function coursesNear(lat: number, lon: number, miles: number): Prom
   let lastError: unknown;
   for (const endpoint of OVERPASS) {
     try {
-      const res = await fetch(`${endpoint}?data=${encodeURIComponent(query)}`, {
-        headers: HEADERS,
-        next: { revalidate: DAY },
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { ...HEADERS, "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({ data: query }),
+        cache: "no-store",
         signal: AbortSignal.timeout(30_000),
       });
       if (!res.ok) throw new Error(`${endpoint} answered ${res.status}`);
-      const json = (await res.json()) as { elements?: Parameters<typeof courseFromOsm>[0][] };
+      const json = (await res.json()) as OverpassAnswer;
+      // A busy server still answers 200, with a "remark" and no elements. That is not
+      // "no courses here", so move on to the next server.
+      if (json.remark && !json.elements?.length) throw new Error(`${endpoint}: ${json.remark}`);
       const seen = new Set<string>();
       const courses: Course[] = [];
       for (const el of json.elements ?? []) {
@@ -44,6 +57,7 @@ export async function coursesNear(lat: number, lon: number, miles: number): Prom
       }
       return courses.sort((a, b) => (a.miles ?? 0) - (b.miles ?? 0));
     } catch (err) {
+      console.warn("courses: overpass failed", err instanceof Error ? err.message : err);
       lastError = err;
     }
   }

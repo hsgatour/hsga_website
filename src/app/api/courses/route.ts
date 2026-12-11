@@ -1,4 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
+
+// Never build this answer ahead of time; the Cache-Control header below does the caching.
+export const dynamic = "force-dynamic";
 import { DEFAULT_RADIUS, RADII, validLatLon } from "@/lib/courses";
 import { coursesNear } from "@/lib/osm";
 
@@ -15,10 +18,11 @@ export async function GET(req: NextRequest) {
   }
   try {
     const courses = await coursesNear(lat, lon, radius);
-    return NextResponse.json(
-      { courses },
-      { headers: { "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=604800" } },
-    );
+    // Keep a list of courses for a day; keep an empty one only briefly, in case it was a hiccup.
+    const cache = courses.length
+      ? "public, s-maxage=86400, stale-while-revalidate=604800"
+      : "public, s-maxage=300";
+    return NextResponse.json({ courses }, { headers: { "Cache-Control": cache } });
   } catch (err) {
     console.error("courses: map search failed", err);
     return NextResponse.json(
