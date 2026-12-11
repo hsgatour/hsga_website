@@ -1,6 +1,7 @@
 // Golf courses for the /tour/courses finder. Data comes from OpenStreetMap: place search from
-// Nominatim and courses from the Overpass API. Both are free and need no API key; the API routes in
-// src/app/api/ call them from the server and cache the answers. Safe to import on the client.
+// Nominatim (with Photon for misspellings) and courses from the Overpass API. All are free and need no
+// API key. Place search runs through src/app/api/places; courses are fetched from the browser first
+// (see overpass.ts), with src/app/api/courses as the fallback. Safe to import on the client.
 
 export type Course = {
   /** OpenStreetMap element, e.g. "way/123456". Stable, so it identifies a course across searches. */

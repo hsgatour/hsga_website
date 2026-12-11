@@ -12,6 +12,7 @@ import {
   type Course,
   type Place,
 } from "@/lib/courses";
+import { overpassCourses } from "@/lib/overpass";
 import { nominateAction } from "./actions";
 import { CourseMap } from "./CourseMap";
 
@@ -22,6 +23,21 @@ const control =
   "rounded-full border border-line bg-surface px-5 py-3 text-base text-fg outline-none transition-colors focus:border-gold";
 const pill =
   "inline-flex items-center justify-center rounded-full border border-line px-4 py-2 text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-fg-soft transition-colors hover:border-gold hover:text-fg disabled:opacity-50";
+
+/**
+ * Courses near a point. Asks the map servers straight from this browser first, since they limit
+ * how often the website's shared server address may ask; the website's own route is the fallback.
+ */
+async function fetchCourses(at: Point, miles: number): Promise<Course[]> {
+  try {
+    return await overpassCourses(at.lat, at.lon, miles, { timeout: 15_000 });
+  } catch {
+    const res = await fetch(`/api/courses?lat=${at.lat.toFixed(4)}&lon=${at.lon.toFixed(4)}&radius=${miles}`);
+    const json = (await res.json()) as { courses?: Course[]; error?: string };
+    if (!res.ok || !json.courses) throw new Error(json.error ?? "The course map didn’t answer.");
+    return json.courses;
+  }
+}
 
 export function CourseFinder({
   nominatedKeys,
@@ -52,11 +68,9 @@ export function CourseFinder({
     setStatus({ kind: "loading" });
     setMovedTo(null);
     try {
-      const res = await fetch(`/api/courses?lat=${at.lat.toFixed(4)}&lon=${at.lon.toFixed(4)}&radius=${miles}`);
-      const json = (await res.json()) as { courses?: Course[]; error?: string };
+      const found = await fetchCourses(at, miles);
       if (id !== request.current) return; // a newer search started
-      if (!res.ok || !json.courses) throw new Error(json.error ?? "The course map didn’t answer.");
-      setCourses(json.courses);
+      setCourses(found);
       setSelected(null);
       setStatus({ kind: "idle" });
     } catch (err) {
