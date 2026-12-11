@@ -19,26 +19,26 @@ export function SiteHeader() {
             width={48}
             height={48}
             priority
-            className="seal h-12 w-12 transition-transform duration-700 group-hover:rotate-[8deg]"
+            className="seal h-10 w-10 transition-transform duration-700 group-hover:rotate-[8deg] sm:h-12 sm:w-12"
           />
           <span className="leading-none">
             <span className="block font-serif text-2xl font-semibold tracking-wide text-fg">
               {site.shortName}
             </span>
-            <span className="mt-1 hidden text-[0.6rem] font-semibold uppercase tracking-[0.3em] text-muted sm:block">
+            <span className="mt-1 hidden text-[0.6rem] font-semibold uppercase tracking-[0.3em] text-muted sm:block md:hidden lg:block">
               Hawkeye Swammer Golf Association
             </span>
           </span>
         </Link>
 
-        <div className="hidden items-center gap-8 md:flex">
+        <div className="hidden items-center gap-6 md:flex lg:gap-8">
           <Nav />
           <ThemeToggle />
         </div>
 
-        {/* Mobile: Tour button stays visible; the rest folds into the menu */}
-        <div className="flex items-center gap-4 md:hidden">
-          <TourButton className="px-4! py-2!" />
+        {/* Mobile: Tour button stays visible; the rest folds into the menu, whose button shows who's logged in */}
+        <div className="flex items-center gap-3 md:hidden">
+          <TourButton className="px-3.5! py-2!" />
           <MobileMenu />
         </div>
       </div>

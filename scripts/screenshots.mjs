@@ -119,6 +119,25 @@ for (const [vp, opts] of Object.entries(viewports)) {
   }
 
   await ctx.close();
+
+  // Header while logged in. CI has no database, so the login check answers with a made-up member.
+  const inCtx = await browser.newContext({ ...opts, reducedMotion: "reduce" });
+  await inCtx.addCookies([{ name: "hsga_in", value: "1", url: BASE }]);
+  await inCtx.route("**/api/me", (route) =>
+    route.fulfill({
+      json: { loggedIn: true, name: "Test Member", firstName: "Test", initials: "TM", photo: null, isAdmin: false },
+    }),
+  );
+  const inPage = await inCtx.newPage();
+  await inPage.goto(BASE + "/", { waitUntil: "networkidle" });
+  await inPage.screenshot({ path: `${OUT}/${vp}-logged-in.png` });
+  for (const problem of await inPage.evaluate(findOverflow)) note(vp, "/ (logged in)", problem);
+  if (vp !== "desktop") {
+    await inPage.getByRole("button", { name: "Menu" }).click();
+    await inPage.locator("#mobile-menu").waitFor();
+    await inPage.screenshot({ path: `${OUT}/${vp}-logged-in-menu.png` });
+  }
+  await inCtx.close();
 }
 await browser.close();
 
