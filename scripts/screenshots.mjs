@@ -16,6 +16,7 @@ const pages = [
   "/tour/events",
   "/tour/champions",
   "/tour/rules",
+  "/tour/courses",
   "/tour/events/homecoming-major-2025",
   "/tour/events/bachelor-major-2026",
   "/tour/events/not-a-golf-trip-2026",
