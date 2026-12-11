@@ -43,7 +43,7 @@ export function Avatar({ account, size }: { account: Account | null; size: numbe
         )}
       </span>
       <span
-        className="absolute -right-0.5 -bottom-0.5 rounded-full bg-emerald-500 ring-2 ring-surface"
+        className="absolute right-0 bottom-0 rounded-full bg-emerald-500 ring-2 ring-surface"
         style={{ width: Math.max(9, size * 0.3), height: Math.max(9, size * 0.3) }}
         aria-hidden
       />
