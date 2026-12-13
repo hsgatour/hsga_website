@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { site } from "@/lib/site";
-import { ProfileButton } from "./ProfileButton";
+import { AccountPanel, MenuBadge, useMenuLabel } from "./AccountBadge";
 import { ThemeToggle } from "./ThemeToggle";
 
 const items = [...site.nav, ...site.tourTabs.slice(1)];
@@ -14,17 +14,21 @@ const items = [...site.nav, ...site.tourTabs.slice(1)];
  * the header persists across client-side navigation, so it must close itself.
  */
 export function MobileMenu() {
-  const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  // Remembers the page it was opened on, so it also closes itself after a redirect (e.g. logging out).
+  const [openOn, setOpenOn] = useState<string | null>(null);
+  const open = openOn === pathname;
+  const close = () => setOpenOn(null);
+  const label = useMenuLabel();
   const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!open) return;
     const onPointer = (e: PointerEvent) => {
-      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
+      if (!rootRef.current?.contains(e.target as Node)) setOpenOn(null);
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape") setOpenOn(null);
     };
     document.addEventListener("pointerdown", onPointer);
     document.addEventListener("keydown", onKey);
@@ -38,25 +42,21 @@ export function MobileMenu() {
     <div ref={rootRef} className="relative">
       <button
         type="button"
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => setOpenOn(open ? null : pathname)}
         aria-expanded={open}
         aria-controls="mobile-menu"
+        aria-label={label}
         className="flex h-10 items-center gap-2 text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-fg"
       >
         Menu
-        <span
-          className={`block h-px w-5 bg-gold transition-transform duration-300 ${open ? "rotate-90" : ""}`}
-          aria-hidden
-        />
+        <MenuBadge open={open} />
       </button>
       {open ? (
         <div
           id="mobile-menu"
-          className="absolute right-0 top-12 w-52 border border-line bg-surface p-5 shadow-xl"
+          className="absolute right-0 top-12 w-60 border border-line bg-surface p-5 shadow-xl"
         >
-          <div className="mb-3 empty:hidden" onClick={() => setOpen(false)}>
-            <ProfileButton className="w-full justify-center" />
-          </div>
+          <AccountPanel onNavigate={close} />
           <ul className="flex flex-col gap-1">
             {items.map((item) => {
               const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -64,7 +64,7 @@ export function MobileMenu() {
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    onClick={() => setOpen(false)}
+                    onClick={close}
                     aria-current={active ? "page" : undefined}
                     className={`block py-2.5 text-[0.78rem] font-semibold uppercase tracking-[0.22em] ${
                       active ? "text-gold-deep" : "text-fg-soft hover:text-fg"

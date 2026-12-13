@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { site } from "@/lib/site";
-import { ProfileButton } from "./ProfileButton";
+import { AccountPill } from "./AccountBadge";
 
 function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
@@ -32,7 +32,7 @@ export function Nav({ className = "" }: { className?: string }) {
 
   return (
     <nav aria-label="Main" className={className}>
-      <ul className="flex items-center gap-8">
+      <ul className="flex items-center gap-6 lg:gap-8">
         {site.nav.map((item) => {
           const active = isActive(pathname, item.href);
           return (
@@ -54,8 +54,8 @@ export function Nav({ className = "" }: { className?: string }) {
         <li>
           <TourButton />
         </li>
-        <li className="-ml-4 empty:hidden">
-          <ProfileButton />
+        <li className="-ml-2 lg:-ml-4">
+          <AccountPill />
         </li>
       </ul>
     </nav>
