@@ -97,6 +97,21 @@ export async function saveBag(slug: string, clubs: Club[], userId: number, today
   }
 }
 
+/** Which member a saved bag belongs to, or undefined if there's no such bag. */
+export async function bagOwner(id: number): Promise<string | undefined> {
+  const [row] = (await db()`SELECT member_slug FROM bags WHERE id = ${id}`) as { member_slug: string }[];
+  return row?.member_slug;
+}
+
+/** Replaces the clubs in one saved bag. Its date stays the same. */
+export async function updateBag(id: number, clubs: Club[], userId: number) {
+  await db()`UPDATE bags SET clubs = ${JSON.stringify(clubs)}::jsonb, created_by = ${userId} WHERE id = ${id}`;
+}
+
+export async function deleteBag(id: number) {
+  await db()`DELETE FROM bags WHERE id = ${id}`;
+}
+
 /** All members with their edits applied. */
 export async function membersWithProfiles(): Promise<Member[]> {
   const [profiles, entries, bags] = await Promise.all([loadProfiles(), handicapEntries(), currentBags()]);

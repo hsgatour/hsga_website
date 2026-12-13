@@ -3,17 +3,30 @@
 import { useActionState, useState } from "react";
 import { FormMessage, SubmitButton } from "@/components/forms/Form";
 import { CLUB_LIMITS, CLUB_TYPES, isWedge, MAX_CLUBS, nextClubType, sortClubs, type Club, type ClubType } from "@/lib/clubs";
-import { saveBagAction } from "./actions";
+import { saveBagAction, updatePastBagAction } from "./actions";
 
 type Row = Club & { key: number };
 
 const input =
   "block w-full rounded-lg border border-line bg-surface px-3 py-2.5 text-base text-fg outline-none transition-colors focus:border-gold";
 
-
-export function BagEditor({ slug, initial }: { slug: string; initial: Club[] }) {
+/**
+ * Edits the current bag (saved as today's snapshot), or, with `bagId`, one saved bag in place
+ * (it keeps its date). `onClose` adds a Cancel/Close button for the saved-bag case.
+ */
+export function BagEditor({
+  slug,
+  initial,
+  bagId,
+  onClose,
+}: {
+  slug: string;
+  initial: Club[];
+  bagId?: number;
+  onClose?: () => void;
+}) {
   const [rows, setRows] = useState<Row[]>(() => sortClubs(initial).map((c, i) => ({ ...c, key: i })));
-  const [state, action, pending] = useActionState(saveBagAction, undefined);
+  const [state, action, pending] = useActionState(bagId ? updatePastBagAction : saveBagAction, undefined);
 
   const update = (key: number, patch: Partial<Club>) =>
     setRows((rs) => rs.map((r) => (r.key === key ? { ...r, ...patch } : r)));
@@ -41,6 +54,7 @@ export function BagEditor({ slug, initial }: { slug: string; initial: Club[] }) 
   return (
     <form action={action} className="space-y-6">
       <input type="hidden" name="member" value={slug} />
+      {bagId ? <input type="hidden" name="bag" value={bagId} /> : null}
       <input type="hidden" name="clubs" value={JSON.stringify(clubs)} />
 
       <div className="flex items-baseline justify-between">
@@ -145,9 +159,19 @@ export function BagEditor({ slug, initial }: { slug: string; initial: Club[] }) 
         {rows.length >= MAX_CLUBS ? `${MAX_CLUBS} clubs: the bag is full` : "+ Add a club"}
       </button>
 
-      <p className="text-sm text-muted">Everything but the club type is optional; shaft, lie and grind only show on your profile if you fill them in. The bag is saved with today’s date.</p>
+      <p className="text-sm text-muted">
+        Everything but the club type is optional; shaft, lie and grind only show on your profile if you fill them in.{" "}
+        {bagId ? "This bag keeps its original date." : "The bag is saved with today’s date."}
+      </p>
       <FormMessage state={state} />
-      <SubmitButton pending={pending}>Save bag</SubmitButton>
+      <div className="flex flex-wrap items-center gap-5">
+        <SubmitButton pending={pending}>{bagId ? "Save changes" : "Save bag"}</SubmitButton>
+        {onClose ? (
+          <button type="button" onClick={onClose} className="eyebrow underline-offset-4 hover:underline">
+            {state?.message ? "Close" : "Cancel"}
+          </button>
+        ) : null}
+      </div>
     </form>
   );
 }
