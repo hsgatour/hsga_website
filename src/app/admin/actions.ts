@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import {
+  clearLockout,
   hashPassword,
   requireAdmin,
   setPassword,
@@ -61,5 +62,13 @@ export async function setAdminAction(form: FormData) {
   const id = Number(form.get("id"));
   if (id === admin.id) return; // can't remove your own admin rights
   await db()`UPDATE users SET is_admin = ${form.get("admin") === "true"} WHERE id = ${id}`;
+  revalidatePath("/admin");
+}
+
+export async function unlockAction(form: FormData) {
+  await requireAdmin();
+  const id = Number(form.get("id"));
+  const [row] = (await db()`SELECT username FROM users WHERE id = ${id}`) as { username: string }[];
+  if (row) await clearLockout(row.username);
   revalidatePath("/admin");
 }

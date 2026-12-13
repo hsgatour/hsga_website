@@ -5,7 +5,7 @@ import { PageHero } from "@/components/PageHero";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { members } from "@/lib/members";
-import { setAdminAction } from "./actions";
+import { setAdminAction, unlockAction } from "./actions";
 import { CreateUserForm, DeleteUserButton, ResetPasswordButton } from "./AdminForms";
 
 export const metadata: Metadata = { title: "Admin", robots: { index: false } };
@@ -17,16 +17,30 @@ type Row = {
   is_admin: boolean;
   must_change_password: boolean;
   last_login_at: string | null;
+  locked_until: string | null;
 };
 
 const fmt = (d: string | null) =>
   d ? new Date(d).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "Never";
 
+// The site's members are in Iowa, so show lock times in Central time.
+const fmtTime = (d: string) =>
+  new Date(d).toLocaleString("en-US", {
+    timeZone: "America/Chicago",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZoneName: "short",
+  });
+
 export default async function AdminPage() {
   const me = await requireAdmin();
   const users = (await db()`
-    SELECT id, username, member_slug, is_admin, must_change_password, last_login_at
-    FROM users ORDER BY is_admin DESC, username
+    SELECT u.id, u.username, u.member_slug, u.is_admin, u.must_change_password, u.last_login_at, l.locked_until
+    FROM users u
+    LEFT JOIN login_lockouts l ON l.username = u.username AND l.locked_until > now()
+    ORDER BY u.is_admin DESC, u.username
   `) as Row[];
   const nameOf = (slug: string | null) => members.find((m) => m.slug === slug)?.name;
   const linked = new Set(users.map((u) => u.member_slug));
@@ -55,12 +69,23 @@ export default async function AdminPage() {
                     Last login {fmt(u.last_login_at)}
                     {u.must_change_password ? " · Temporary password" : ""}
                   </p>
+                  {u.locked_until ? (
+                    <p className="mt-1 text-sm text-red-600">Locked after 5 wrong passwords, until {fmtTime(u.locked_until)}</p>
+                  ) : null}
                 </div>
                 {u.id === me.id ? (
                   <span className="eyebrow">You</span>
                 ) : (
                   <div className="flex flex-wrap items-start gap-x-6 gap-y-2 sm:justify-end">
                     <ResetPasswordButton id={u.id} />
+                    {u.locked_until ? (
+                      <form action={unlockAction}>
+                        <input type="hidden" name="id" value={u.id} />
+                        <button type="submit" className="eyebrow underline-offset-4 hover:underline">
+                          Unlock
+                        </button>
+                      </form>
+                    ) : null}
                     <form action={setAdminAction}>
                       <input type="hidden" name="id" value={u.id} />
                       <input type="hidden" name="admin" value={String(!u.is_admin)} />

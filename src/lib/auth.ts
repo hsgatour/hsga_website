@@ -20,9 +20,13 @@ const COOKIE = "hsga_session";
 // It only says "someone logged in here"; the httpOnly session cookie is what grants access.
 export const LOGGED_IN_HINT = "hsga_in";
 const SESSION_DAYS = 60;
-const MAX_FAILS_PER_USER = 5;
+// 5 wrong passwords for one login within 12 hours shuts that login for 12 hours.
+// The count and the lock live in the database, so every server instance sees them.
+export const MAX_FAILS_PER_USER = 5;
+export const ACCOUNT_LOCK_HOURS = 12;
+// Separately, one address guessing across many logins is slowed down for 15 minutes.
 const MAX_FAILS_PER_IP = 20;
-const LOCKOUT_MINUTES = 15;
+const IP_LOCK_MINUTES = 15;
 
 export const PASSWORD_MIN = 8;
 // bcrypt ignores everything past 72 bytes, so refuse longer passwords rather than silently truncate.
@@ -64,20 +68,53 @@ const getDummyHash = () => (dummyHash ??= bcrypt.hash("not-a-real-password", 12)
 
 export type LoginResult = { ok: true; user: User } | { ok: false; error: string };
 
+/** "11 hours 40 minutes", "25 minutes", "1 minute". */
+export function timeLeft(until: Date, now = new Date()) {
+  const mins = Math.max(1, Math.ceil((until.getTime() - now.getTime()) / 60000));
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  const part = (n: number, unit: string) => `${n} ${unit}${n === 1 ? "" : "s"}`;
+  if (!h) return part(m, "minute");
+  return m ? `${part(h, "hour")} ${part(m, "minute")}` : part(h, "hour");
+}
+
+const lockedMessage = (until: Date) =>
+  `This account is locked after ${MAX_FAILS_PER_USER} wrong passwords. ` +
+  `Try again in ${timeLeft(until)}, or ask an admin to reset your password.`;
+
+/** When the login is locked until, or null if it isn't locked now. */
+export async function accountLockedUntil(username: string): Promise<Date | null> {
+  const [row] = (await db()`
+    SELECT locked_until FROM login_lockouts WHERE username = ${username} AND locked_until > now()
+  `) as { locked_until: string | Date }[];
+  return row ? new Date(row.locked_until) : null;
+}
+
+/** Lifts a lock and forgets earlier wrong passwords for the login (admin reset or unlock). */
+export async function clearLockout(username: string) {
+  const sql = db();
+  await sql`DELETE FROM login_lockouts WHERE username = ${username}`;
+  await sql`DELETE FROM login_failures WHERE username = ${username}`;
+}
+
 export async function logIn(rawUsername: string, password: string): Promise<LoginResult> {
   const sql = db();
   const username = normalizeUsername(rawUsername);
   const ip = await clientIp();
 
-  const [{ by_user, by_ip }] = (await sql`
-    SELECT
-      count(*) FILTER (WHERE username = ${username})::int AS by_user,
-      count(*) FILTER (WHERE ip = ${ip})::int AS by_ip
-    FROM login_failures
-    WHERE at > now() - make_interval(mins => ${LOCKOUT_MINUTES})
-  `) as { by_user: number; by_ip: number }[];
-  if (by_user >= MAX_FAILS_PER_USER || (ip && by_ip >= MAX_FAILS_PER_IP)) {
-    return { ok: false, error: `Too many attempts. Try again in ${LOCKOUT_MINUTES} minutes.` };
+  // A locked login is refused before the password is even checked, right or wrong,
+  // and these attempts don't count or extend the lock.
+  const lockedUntil = await accountLockedUntil(username);
+  if (lockedUntil) return { ok: false, error: lockedMessage(lockedUntil) };
+
+  if (ip) {
+    const [{ by_ip }] = (await sql`
+      SELECT count(*)::int AS by_ip FROM login_failures
+      WHERE ip = ${ip} AND at > now() - make_interval(mins => ${IP_LOCK_MINUTES})
+    `) as { by_ip: number }[];
+    if (by_ip >= MAX_FAILS_PER_IP) {
+      return { ok: false, error: `Too many attempts from this connection. Try again in ${IP_LOCK_MINUTES} minutes.` };
+    }
   }
 
   const [row] = (await sql`
@@ -88,11 +125,38 @@ export async function logIn(rawUsername: string, password: string): Promise<Logi
 
   if (!row || !match) {
     await sql`INSERT INTO login_failures (username, ip) VALUES (${username}, ${ip})`;
+    const [{ fails }] = (await sql`
+      SELECT count(*)::int AS fails FROM login_failures
+      WHERE username = ${username} AND at > now() - make_interval(hours => ${ACCOUNT_LOCK_HOURS})
+    `) as { fails: number }[];
+
+    if (fails >= MAX_FAILS_PER_USER) {
+      // Start the lock. If another attempt locked it a moment ago, keep that lock as it is.
+      await sql`
+        INSERT INTO login_lockouts (username, locked_until)
+        VALUES (${username}, now() + make_interval(hours => ${ACCOUNT_LOCK_HOURS}))
+        ON CONFLICT (username) DO UPDATE
+          SET locked_at = now(), locked_until = EXCLUDED.locked_until
+          WHERE login_lockouts.locked_until <= now()
+      `;
+      // No attempts are recorded during the lock, so when it ends these 5 are older than
+      // the 12-hour window and the count starts over.
+      await sql`DELETE FROM login_failures WHERE at < now() - interval '1 day'`;
+      await sql`DELETE FROM login_lockouts WHERE locked_until < now() - interval '30 days'`;
+      const until = (await accountLockedUntil(username)) ?? new Date(Date.now() + ACCOUNT_LOCK_HOURS * 3600_000);
+      return { ok: false, error: lockedMessage(until) };
+    }
+
     await sql`DELETE FROM login_failures WHERE at < now() - interval '1 day'`;
-    return { ok: false, error: "Wrong password." };
+    const left = MAX_FAILS_PER_USER - fails;
+    return {
+      ok: false,
+      error: `Wrong password. ${left} ${left === 1 ? "try" : "tries"} left before this account is locked for ${ACCOUNT_LOCK_HOURS} hours.`,
+    };
   }
 
   await sql`DELETE FROM login_failures WHERE username = ${username}`;
+  await sql`DELETE FROM login_lockouts WHERE username = ${username}`;
   await sql`UPDATE users SET last_login_at = now() WHERE id = ${row.id}`;
   await startSession(row.id);
   return {
@@ -163,8 +227,12 @@ export async function requireAdmin() {
 /** Sets a new password. Ends the user's sessions, except the current one when `keepCurrent` is set. */
 export async function setPassword(userId: number, password: string, { mustChange = false, keepCurrent = false } = {}) {
   const sql = db();
-  await sql`UPDATE users SET password_hash = ${await hashPassword(password)}, must_change_password = ${mustChange}
-            WHERE id = ${userId}`;
+  const [user] = (await sql`
+    UPDATE users SET password_hash = ${await hashPassword(password)}, must_change_password = ${mustChange}
+    WHERE id = ${userId} RETURNING username
+  `) as { username: string }[];
+  // A new password lifts any lockout, so an admin reset gets a locked-out member back in.
+  if (user) await clearLockout(user.username);
   const token = keepCurrent ? (await cookies()).get(COOKIE)?.value : undefined;
   if (token) {
     await sql`DELETE FROM sessions WHERE user_id = ${userId} AND token_hash <> ${sha256(token)}`;

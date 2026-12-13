@@ -54,6 +54,7 @@ if (bootstrap) {
       RETURNING id`;
     await sql`DELETE FROM sessions WHERE user_id = ${user.id}`;
     await sql`DELETE FROM login_failures WHERE username = ${username}`;
+    await sql`DELETE FROM login_lockouts WHERE username = ${username}`;
     await sql`INSERT INTO app_settings (key, value) VALUES ('admin_bootstrap', ${fingerprint})
               ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`;
     console.log(`migrate: admin "${username}" set from ADMIN_BOOTSTRAP_PASSWORD`);

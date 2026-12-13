@@ -83,4 +83,7 @@ Members log in at `/login` with a username and password; there is no public sign
   per vote and each get one vote, which they can move until voting closes. Admins close a vote and open the
   next one on the same page. Votes live in `course_polls`, `course_nominations` and `course_votes`.
 - Passwords are bcrypt-hashed; sessions are random tokens in an httpOnly cookie (only a hash is stored);
-  5 wrong passwords for a username locks it for 15 minutes.
+  5 wrong passwords for a login within 12 hours locks it for 12 hours (`login_lockouts`). The login page says
+  how many tries are left and, once locked, how long until it opens. A correct password resets the count; an
+  admin password reset or the Unlock button on `/admin` lifts a lock early. Separately, 20 wrong passwords from
+  one connection in 15 minutes pauses that connection for 15 minutes.
