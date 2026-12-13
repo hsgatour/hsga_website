@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { BagList } from "@/components/BagList";
 import { Card } from "@/components/forms/Form";
 import { PageHero } from "@/components/PageHero";
 import { requireUser } from "@/lib/auth";
 import { members } from "@/lib/members";
 import { bagsFor, entryLabel } from "@/lib/profiles";
 import { BagEditor } from "./BagEditor";
+import { PastBag } from "./PastBag";
 
 export const metadata: Metadata = { title: "My Bag", robots: { index: false } };
 
@@ -40,14 +40,7 @@ export default async function BagPage({ searchParams }: { searchParams: Promise<
           <Card title="Past bags">
             <div className="space-y-3">
               {past.map((b) => (
-                <details key={b.id} className="rounded-xl border border-line px-4 py-3">
-                  <summary className="cursor-pointer font-serif text-xl text-fg">
-                    {entryLabel(b.saved_on)} <span className="text-sm text-muted">· {b.clubs.length} clubs</span>
-                  </summary>
-                  <div className="mt-3">
-                    <BagList clubs={b.clubs} />
-                  </div>
-                </details>
+                <PastBag key={b.id} bag={b} slug={member.slug} label={entryLabel(b.saved_on)} />
               ))}
             </div>
           </Card>
