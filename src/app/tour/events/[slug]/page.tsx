@@ -4,8 +4,8 @@ import { notFound } from "next/navigation";
 import Image from "next/image";
 import { BlackJacketEmblem } from "@/components/BlackJacketEmblem";
 import { PhotoCarousel } from "@/components/PhotoCarousel";
-import { ProgramViewer } from "@/components/ProgramViewer";
-import { events, getEvent, toRoman, type EventImage } from "@/lib/events";
+import { MembersProgram } from "@/components/MembersProgram";
+import { events, getEvent, programUrl, toRoman, type EventImage } from "@/lib/events";
 import { handicapAt, members } from "@/lib/members";
 
 type Params = { params: Promise<{ slug: string }> };
@@ -142,7 +142,7 @@ export default async function EventPage({ params }: Params) {
 
         {event.media?.program ? (
           <div className="mt-16">
-            <ProgramViewer src={event.media.program} title={event.name} />
+            <MembersProgram src={programUrl(event.slug)} kind={event.media.program} title={event.name} />
           </div>
         ) : null}
 

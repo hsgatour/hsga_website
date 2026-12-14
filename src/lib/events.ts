@@ -21,12 +21,17 @@ export type EventImage = { image: StaticImageData; alt: string; caption?: string
 /** A player in an event's field who is not a member of the Association. */
 export type Guest = { name: string; photo: StaticImageData; note: string };
 
+/** "pdf" for programs/<slug>/program.pdf, "html" for programs/<slug>/program.html. */
+export type ProgramKind = "pdf" | "html";
+
 export type EventMedia = {
   /**
-   * The event's program as sent to the field, in public/events/<slug>/: a PDF deck
-   * (program.pdf) or a standalone web page (program.html).
+   * The event's program as sent to the field, for members only: a PDF deck
+   * (programs/<slug>/program.pdf) or a standalone web page (programs/<slug>/program.html).
+   * The files sit outside public/ and are served by /tour/events/<slug>/program,
+   * which checks for a member login first.
    */
-  program?: string;
+  program?: ProgramKind;
   /** The champion in the Black Jack-et. Majors only. */
   champion?: EventImage[];
   /** Official championship scorecards. */
@@ -82,7 +87,7 @@ export const events: HsgaEvent[] = [
     champion: "Forrest White",
     field: ["Forrest White", "Michal Brzus", "Isaak Webb", "RJ Hemmingsen"],
     media: {
-      program: "/events/homecoming-major-2025/program.pdf",
+      program: "pdf",
       champion: [
         {
           image: homecomingChampion,
@@ -136,7 +141,7 @@ export const events: HsgaEvent[] = [
       "Jack Smith",
     ],
     media: {
-      program: "/events/bachelor-major-2026/program.pdf",
+      program: "pdf",
       champion: [
         { image: bachelorChampion1, alt: "RJ Hemmingsen in the Black Jacket on the course" },
         { image: bachelorChampion2, alt: "Portrait of RJ Hemmingsen in the Black Jacket" },
@@ -226,7 +231,7 @@ export const events: HsgaEvent[] = [
       { name: "Justin Winnett", photo: justinWinnett, note: "Guest of the groom" },
     ],
     media: {
-      program: "/events/steves-wedding-major-2026/program.html",
+      program: "html",
       champion: [
         { image: stevesChampion1, alt: "Michal Brzus in the Black Jacket, thumbs up on the course" },
         { image: stevesChampion2, alt: "Portrait of Michal Brzus in the Black Jacket" },
@@ -256,6 +261,11 @@ export const events: HsgaEvent[] = [
 
 export function getEvent(slug: string): HsgaEvent | undefined {
   return events.find((event) => event.slug === slug);
+}
+
+/** Where members open an event's program. The route checks the login before sending the file. */
+export function programUrl(slug: string) {
+  return `/tour/events/${slug}/program`;
 }
 
 /** Newest first. */

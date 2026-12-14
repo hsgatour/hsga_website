@@ -1,10 +1,13 @@
+import type { ProgramKind } from "@/lib/events";
+
 /**
  * The event program. A PDF deck shows inline on desktop; phones get a button instead,
  * because mobile browsers render embedded PDFs poorly (often just the first page).
  * A web-page program (program.html) scrolls inline on every screen size.
+ * Members only: render it through MembersProgram.
  */
-export function ProgramViewer({ src, title }: { src: string; title: string }) {
-  if (src.endsWith(".html")) {
+export function ProgramViewer({ src, kind, title }: { src: string; kind: ProgramKind; title: string }) {
+  if (kind === "html") {
     return (
       <div>
         <div className="flex flex-wrap items-center justify-between gap-4">
